@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>式盤與 Antikythera 並排模擬</title>
+<meta name="description" content="Interactive simulation of the Antikythera mechanism and a Han-dynasty liùrén shìpán 式盤, both set to the same moment, with Chinese gear trains (drum carriage, Sū Sòng's clock tower) and Byzantine and Islamic parallels. Chinese and English.">
+<meta property="og:title" content="式盤與 Antikythera 並排模擬 · The shìpán and the Antikythera mechanism, side by side">
+<meta property="og:description" content="Interactive simulation of the Antikythera mechanism and a Han-dynasty liùrén shìpán 式盤, both set to the same moment, with Chinese gear trains (drum carriage, Sū Sòng's clock tower) and Byzantine and Islamic parallels. Chinese and English.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 黑漆朱線的式盤、青銅的齒輪：單一暗色世界。上方兩台儀器並排共用一條時刻列，其下是對照、輪系、同類器物、出處。 */
+  --lacquer:#12100e; --panel:#1a1714; --raise:#27211c; --line:#40372e;
+  --ink:#ece4d4; --muted:#a79d8e; --zhu:#e2502f; --bronze:#d3aa5c; --verdigris:#74b9aa;
+  --f-body:"Noto Serif TC","Gentium Book Plus","Songti TC","PMingLiU",serif;
+  --f-glyph:"LXGW WenKai TC","Kaiti TC","DFKai-SB","Noto Serif TC",serif;
+  --f-greek:"GFS Didot","Noto Serif","Times New Roman",serif; --f-head:var(--f-glyph);
+  color-scheme:dark;
+}
+:root[lang="en"]{--f-body:"Gentium Book Plus","Noto Serif TC",serif;--f-head:"Gentium Book Plus","LXGW WenKai TC","Noto Serif TC",serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--lacquer);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+main{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,32px) 72px}
+h1,h2,h3{font-family:var(--f-head);font-weight:700;text-wrap:balance;line-height:1.25;margin:0}
+p{margin:0}
+a{color:var(--bronze);text-underline-offset:3px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+svg{display:block;max-width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{padding:clamp(28px,5vw,56px) 0 18px;display:grid;gap:10px}
+.eyebrow{font-size:13px;letter-spacing:.18em;color:var(--bronze)}
+.top h1{font-size:clamp(34px,6vw,62px);letter-spacing:.04em}
+.top h1 em{font-style:normal;color:var(--zhu)} .top h1 .b{color:var(--bronze)}
+.toprow{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center}
+:root[lang="en"] body{line-height:1.62}
+:root[lang="en"] .eyebrow{letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+:root[lang="en"] .top h1{letter-spacing:0}
+.lede{max-width:34em;color:var(--muted);font-size:17px}
+</style>
+<header class="top">
+  <div class="toprow">
+    <p class="eyebrow">前二世紀的兩件儀器・並排模擬</p>
+    <div class="grp" role="group" aria-label="語言 Language"><button class="chip" data-lang="zh" aria-pressed="true" lang="zh-Hant">中文</button><button class="chip" data-lang="en" aria-pressed="false" lang="en">English</button></div>
+  </div>
+  <h1><span class="b">搖柄</span>與<em>天盤</em></h1>
+  <p class="lede">左邊是 Antikythera 機械，右邊是六壬式盤，兩台吃同一個時刻。搖柄一圈約 78 日，天盤一格一個時辰。拖哪一個，另一台都會跟到同一刻。</p>
+</header>
+
+<style>
+.timebar{position:sticky;top:0;z-index:5;background:var(--lacquer);background:color-mix(in srgb,var(--lacquer) 94%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.now{display:grid;line-height:1.3;min-width:13em}
+.now strong{font-family:var(--f-head);font-size:22px;font-variant-numeric:tabular-nums}
+.now span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grp>span{font-size:12px;color:var(--muted);margin-right:4px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:3px 9px;font-size:13px;cursor:pointer;line-height:1.5;white-space:nowrap}
+.chip:hover{border-color:var(--bronze)}
+.chip[aria-pressed="true"]{background:var(--bronze);border-color:var(--bronze);color:#1a1408;font-weight:600}
+.jump{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 0 4px;font-size:13px;color:var(--muted)}
+.jump form{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.jump input{width:5.2em;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:3px 6px;font-variant-numeric:tabular-nums}
+.jump input.sm{width:3.6em}
+.jump .chip{white-space:normal;text-align:left}
+</style>
+<div class="timebar" role="group" aria-label="共用時刻">
+  <div class="now"><strong id="tb-date">—</strong><span id="tb-sub">—</span></div>
+  <div class="grp" role="group" aria-label="自動走"><span>自動走</span>
+    <button class="chip" data-speed="0" aria-pressed="true">停</button><button class="chip" data-speed="0.01" aria-pressed="false">刻／秒</button><button class="chip" data-speed="0.083333333" aria-pressed="false">時辰／秒</button><button class="chip" data-speed="1" aria-pressed="false">日／秒</button><button class="chip" data-speed="29.530589" aria-pressed="false">月／秒</button><button class="chip" data-speed="365.2422" aria-pressed="false">年／秒</button>
+  </div>
+</div>
+<div class="jump">
+  <div class="grp" role="group" aria-label="逐步"><span>逐步</span>
+    <button class="chip" data-step="-365.2422">−年</button><button class="chip" data-step="-29.530589">−月</button><button class="chip" data-step="-1">−日</button><button class="chip" data-step="-0.08333333333333333">−時辰</button>
+    <button class="chip" data-step="0.08333333333333333">＋時辰</button><button class="chip" data-step="1">＋日</button><button class="chip" data-step="29.530589">＋月</button><button class="chip" data-step="365.2422">＋年</button>
+  </div>
+  <div class="grp"><span>跳到</span>
+    <button class="chip" data-jump="epoch">前 205 年 4 月・Saros 盤起算的朔</button>
+    <button class="chip" data-jump="ruyin">前 165 年 3 月・汝陰侯下葬之年</button>
+    <button class="chip" data-jump="today">今天</button>
+  </div>
+  <form id="goto"><label for="g-y">年（前 205 年填 -204）</label><input id="g-y" type="number" value="-164" step="1"><label for="g-m">月</label><input id="g-m" class="sm" type="number" min="1" max="12" value="3"><label for="g-d">日</label><input id="g-d" class="sm" type="number" min="1" max="31" value="1"><button class="chip" type="submit">前往</button></form>
+  <span>日以上的速度每天停在同一個時辰。</span>
+</div>
+
+<style>
+.bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:28px 36px;padding:18px 0 8px;align-items:start}
+.inst{display:grid;gap:12px;min-width:0}
+.inst h2{font-size:26px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.inst h2 span{font-family:var(--f-greek);font-size:14px;font-weight:400;color:var(--muted)}
+.shi h2 span{font-family:var(--f-body)}
+.anti h2{color:var(--bronze)} .shi h2{color:var(--zhu)}
+.how{color:var(--muted);font-size:15px;max-width:32em}
+.front-wrap{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:center}
+.crank-box{display:grid;gap:4px;justify-items:center;text-align:center;font-size:12px;color:var(--muted);line-height:1.4}
+#crank,#heaven{cursor:grab;touch-action:none} #crank:active,#heaven:active{cursor:grabbing}
+figure{margin:0} figcaption{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:4px}
+.read{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1px;background:var(--panel);border:1px solid var(--line);margin:0}
+.read>div{outline:1px solid var(--line);padding:7px 10px;min-width:0}
+.read dt{font-size:11.5px;color:var(--muted);letter-spacing:.08em}
+.read dd{margin:0;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.read .gk{font-family:var(--f-greek)}
+:root[lang="en"] .read dt{text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.ke{border:1px solid var(--line);background:var(--panel);padding:10px 12px;display:grid;gap:8px}
+.ke h3{font-size:16px;color:var(--zhu)}
+.ke-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.ke-grid div{border:1px solid var(--line);padding:5px 2px 6px;display:grid;gap:1px}
+.ke-grid small{font-size:11px;color:var(--muted)}
+.ke-grid b{font-family:var(--f-glyph);font-size:22px;line-height:1.15}
+.ke-grid i{font-style:normal;font-family:var(--f-glyph);font-size:17px;color:var(--muted);line-height:1.15}
+.ke p{font-size:14px} .ke p b{font-family:var(--f-glyph);font-size:17px;color:var(--zhu)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted)}
+.legend i{font-style:normal}
+/* SVG */
+.plate{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
+.ring{fill:none;stroke:var(--line);stroke-width:1}
+.tick{stroke:var(--muted);stroke-width:.6;opacity:.7}
+.gkt{font-family:var(--f-greek);font-size:9.5px;letter-spacing:.07em;fill:var(--ink)}
+.gkt.eg{fill:var(--bronze);font-size:9px}
+.sun{stroke:var(--bronze);fill:var(--bronze)} .moon{stroke:var(--verdigris)}
+.hub{fill:var(--raise);stroke:var(--bronze)}
+.spiral{fill:none;stroke:var(--line);stroke-width:.9}
+.cell{stroke:var(--line);stroke-width:.5}
+.cellhl{fill:var(--bronze);opacity:.85}
+.ecl-s{fill:var(--bronze)} .ecl-l{fill:var(--verdigris)}
+.sublab{font-family:var(--f-greek);font-size:7.5px;fill:var(--muted)}
+.cap{font-family:var(--f-body);font-size:10px;fill:var(--muted)}
+.earth{fill:#0c0a09;stroke:var(--line);stroke-width:1.5}
+.zline{fill:none;stroke:var(--zhu);stroke-width:1;opacity:.75}
+.heaven{fill:#171310;stroke:var(--zhu);stroke-width:1.2}
+.g-lodge{font-family:var(--f-glyph);font-size:15px;fill:var(--ink)}
+.g-branch{font-family:var(--f-glyph);font-size:19px;font-weight:700;fill:var(--ink)}
+.g-stem{font-family:var(--f-glyph);font-size:14px;fill:var(--muted)}
+.h-lodge{font-family:var(--f-glyph);font-size:11.5px;fill:var(--ink)}
+.h-month{font-family:var(--f-glyph);font-size:13.5px;font-weight:700;fill:var(--ink)}
+.h-aid{font-family:var(--f-glyph);font-size:9.5px;fill:var(--muted)}
+.star{fill:var(--ink)} .dipper{fill:none;stroke:var(--ink);stroke-width:1}
+.shao{stroke:var(--bronze);stroke-width:1.2;stroke-dasharray:3 3;fill:none} .shao-tip{fill:var(--bronze)}
+.hl-month{fill:var(--zhu);opacity:.5} .hl-hour{fill:var(--zhu);opacity:.55}
+.hl-gang{fill:none;stroke:var(--bronze);stroke-width:1.6}
+.ghost{fill:var(--lacquer);stroke:var(--verdigris);stroke-width:1.6}
+</style>
+<section class="bench" aria-label="兩台儀器">
+  <article class="inst anti" aria-labelledby="h-anti">
+    <h2 id="h-anti">Antikythera 機械 <span>Μηχανισμὸς τῶν Ἀντικυθήρων</span></h2>
+    <p class="how">手上的動作是搖側柄。三十多枚齒輪把這一個轉動分給日、月、曆、食各根指針。</p>
+    <figure>
+      <div class="front-wrap">
+        <svg id="front" viewBox="-212 -212 424 424" role="img" aria-label="正面盤：黃道環與埃及曆環，金色日針與青色月針"></svg>
+        <div class="crank-box">
+          <svg id="crank" viewBox="-52 -52 104 104" width="104" height="104" role="slider" tabindex="0" aria-label="搖柄，左右鍵各走一日" aria-valuetext=""></svg>
+          <p>搖柄：拖著轉<br>一圈 ≈ 78 日</p>
+        </div>
+      </div>
+      <figcaption>正面。內環黃道十二宮，外環 365 日埃及曆（可轉動的環，每四年要手撥一日）。金針是太陽，青針是月亮，針上的小球顯示月相。</figcaption>
+    </figure>
+    <figure>
+      <svg id="back" viewBox="0 0 520 270" role="img" aria-label="背面盤：左為默冬螺旋，右為沙羅螺旋"></svg>
+      <figcaption>背面，原器上下排列。左：Metonic 螺旋，5 圈 235 格，一格一個朔望月；盤心左為 Callippic 盤（76 年），右為賽會盤（4 年）。右：Saros 螺旋，4 圈 223 格，金點是推算可能有日食的月，青點是月食；盤心為 Exeligmos 盤。</figcaption>
+    </figure>
+    <dl class="read">
+      <div><dt>埃及曆</dt><dd id="r-eg">—</dd></div>
+      <div><dt>太陽</dt><dd id="r-sun">—</dd></div>
+      <div><dt>月亮</dt><dd id="r-moon">—</dd></div>
+      <div><dt>月相</dt><dd id="r-phase">—</dd></div>
+      <div><dt>METONIC 盤</dt><dd id="r-met">—</dd></div>
+      <div><dt>賽會盤</dt><dd id="r-games">—</dd></div>
+      <div><dt>SAROS 盤</dt><dd id="r-saros">—</dd></div>
+      <div><dt>EXELIGMOS 盤</dt><dd id="r-exel">—</dd></div>
+      <div><dt>月針與平均天象之差</dt><dd id="r-drift">—</dd></div>
+    </dl>
+  </article>
+
+  <article class="inst shi" aria-labelledby="h-shi">
+    <h2 id="h-shi">六壬式盤 <span>阜陽雙古堆 M1 式</span></h2>
+    <p class="how">手上的動作是撥天盤，把當月月將對到當下時辰，叫月將加時。月將和日干支不在盤上，得另查曆譜。</p>
+    <figure>
+      <svg id="shi" viewBox="-210 -210 420 420" role="img" aria-label="式盤：方形地盤與可轉的圓形天盤，上南下北"></svg>
+      <figcaption>上南下北，左東右西。圓的天盤可拖，順時針一圈是一日；鍵盤左右鍵各走一個時辰。</figcaption>
+    </figure>
+    <div class="legend">
+      <span><i style="color:var(--zhu)">■</i> 當月月將與當下時辰</span>
+      <span><i style="color:var(--bronze)">▲</i> 斗杓（天罡・辰）所指</span>
+      <span><i style="color:var(--verdigris)">○</i> 不取整時斗杓該在的位置</span>
+    </div>
+    <dl class="read">
+      <div><dt>節氣段</dt><dd id="r-jq">—</dd></div>
+      <div><dt>月將</dt><dd id="r-jiang">—</dd></div>
+      <div><dt>時辰</dt><dd id="r-hour">—</dd></div>
+      <div><dt>加時</dt><dd id="r-jia">—</dd></div>
+      <div><dt>斗杓所指</dt><dd id="r-gang">—</dd></div>
+      <div><dt>取整誤差</dt><dd id="r-err">—</dd></div>
+    </dl>
+    <div class="ke">
+      <h3><span id="ke-h">四課</span> <span id="r-gz" style="font-family:var(--f-body);font-size:13px;color:var(--muted);font-weight:400"></span></h3>
+      <div class="ke-grid" id="ke-grid"></div>
+      <p id="r-chuan">—</p>
+    </div>
+  </article>
+</section>
+
+<style>
+.sec{padding:44px 0 0;display:grid;gap:16px}
+.sec>h2{font-size:clamp(24px,3.4vw,32px);border-top:1px solid var(--line);padding-top:26px}
+.sec>p{max-width:38em}
+.scroll{overflow-x:auto}
+table.cmp{border-collapse:collapse;width:100%;min-width:640px;font-size:15px;table-layout:fixed}
+.cmp th:first-child{width:8.6em}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.cmp thead th{font-family:var(--f-head);font-size:17px}
+.cmp thead th:nth-child(2){color:var(--bronze)} .cmp thead th:nth-child(3){color:var(--zhu)}
+.cmp tbody th{font-weight:400;color:var(--muted);white-space:nowrap;font-size:13.5px;letter-spacing:.06em}
+:root[lang="en"] .cmp th:first-child{width:12em}
+:root[lang="en"] .cmp tbody th{white-space:normal;letter-spacing:.01em}
+</style>
+<section class="sec" aria-labelledby="h-hands">
+  <h2 id="h-hands">兩隻手各轉什麼</h2>
+  <p>像的地方：都是一層會轉的天壓在不動的刻度上，靠對位讀數；用途都偏向擇時與預兆；年代都在前二世紀前後。不像的地方在下表。</p>
+  <div class="scroll">
+  <table class="cmp">
+    <thead><tr><th></th><th>Antikythera 機械</th><th>六壬式盤</th></tr></thead>
+    <tbody>
+      <tr><th>年代</th><td>曆元推定前 205 年；沉船約前 70–50 年</td><td>阜陽雙古堆 M1，前 165 年下葬</td></tr>
+      <tr><th>手上的動作</th><td>搖柄，一圈約 78 日</td><td>撥天盤，一格一個時辰</td></tr>
+      <tr><th>活動件</th><td>三十多枚齒輪，十來根指針</td><td>一塊圓盤</td></tr>
+      <tr><th>它模擬的運動</th><td>日月沿黃道的行度，朔望與交食的循環</td><td>天球的周日旋轉，讀斗杓指向</td></tr>
+      <tr><th>時間粒度</th><td>日到數十年。沒有時辰；時刻只以文字刻在食徵裡</td><td>時辰。月份只是十二檔的設定值</td></tr>
+      <tr><th>週期關係放在哪</th><td>齒數比裡：19 年＝235 朔望月＝254 恆星月，223 朔望月一沙羅</td><td>盤外：曆譜給月將與日干支，口訣給四課三傳</td></tr>
+      <tr><th>讀數方式</th><td>指針對刻度</td><td>天盤某神臨地盤某辰</td></tr>
+      <tr><th>占斷輸出</th><td>哪個月可能有食及其時刻（背板銘文另記風向、顏色）；星曆 parapegma；賽會之年</td><td>斗杓所指的方位；四課三傳</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>所以式盤在機理上的近親是星盤。把太陽在黃道上的位置撥到時刻線上，和月將加時是同一步，差別在式盤把月份與時辰都取整成十二檔。上面盤緣的青色小圈是不取整時斗杓該在的位置，兩者最多差一格。Antikythera 做的是另一半工作：把日、月、年之間的換算固化在齒數裡。</p>
+</section>
+
+<style>
+.trains{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 28px}
+.train{display:grid;gap:6px;align-content:start}
+.train h3{font-size:18px;color:var(--bronze)}
+.train .scroll svg{min-width:300px}
+.fx{font-variant-numeric:tabular-nums;font-size:14px;line-height:1.7}
+.fx b{color:var(--bronze);font-weight:600}
+.gear-body{fill:var(--raise);fill-opacity:.62;stroke:none}
+.gear-teeth{fill:none;stroke:var(--bronze);stroke-width:2.2;opacity:.8}
+.gear-mark{stroke:var(--bronze);stroke-width:.8;opacity:.9}
+.gear-hub{fill:var(--lacquer);stroke:var(--bronze);stroke-width:.6}
+.gear-id{font-family:var(--f-greek);font-size:9px;fill:var(--ink);paint-order:stroke;stroke:var(--lacquer);stroke-width:2.6px;stroke-linejoin:round}
+.gear-out{font-family:var(--f-body);font-size:9.5px;fill:var(--bronze);paint-order:stroke;stroke:var(--lacquer);stroke-width:2.6px;stroke-linejoin:round}
+.biruni .gear-teeth{stroke:var(--verdigris)} .biruni .gear-mark{stroke:var(--verdigris)} .biruni .gear-hub{stroke:var(--verdigris)}
+</style>
+<section class="sec" aria-labelledby="h-trains">
+  <h2 id="h-trains">齒數比裡的曆法</h2>
+  <p>下面三條輪系跟著上方的時刻一起轉，俯視、依齒數等比例畫，同軸的輪疊在一起。b 軸一圈是一年。用「時辰／秒」或拖搖柄看得最清楚。</p>
+  <div class="trains">
+    <div class="train">
+      <h3>月亮</h3>
+      <div class="scroll"><svg id="tr-moon" viewBox="0 0 330 178" role="img" aria-label="月亮輪系"></svg></div>
+      <p class="fx">64/38 × 48/24 × 127/32 ＝ <b>254/19</b> 圈／年。19 年 254 個恆星月。k1 的銷插在 k2 的槽裡，兩輪軸心錯開，月針因此時快時慢，幅度約 6°。</p>
+    </div>
+    <div class="train">
+      <h3>曆與賽會</h3>
+      <div class="scroll"><svg id="tr-cal" viewBox="0 0 330 178" role="img" aria-label="默冬、賽會與卡利普輪系"></svg></div>
+      <p class="fx">64/38 × 53/96 × 15/53 ＝ <b>5/19</b>：Metonic 針 19 年走 5 圈 235 格。再 × 57/60 ＝ <b>1/4</b>（賽會）；× 15/60 × 12/60 ＝ <b>1/76</b>（Callippic）。</p>
+    </div>
+    <div class="train">
+      <h3>交食</h3>
+      <div class="scroll"><svg id="tr-ecl" viewBox="0 0 330 178" role="img" aria-label="沙羅與 Exeligmos 輪系"></svg></div>
+      <p class="fx">64/38 × 53/96 × 27/223 × 188/53 × 30/54 ＝ <b>940/4237</b>：Saros 針 223 朔望月走 4 圈。再 × 20/60 × 15/60：Exeligmos 54 年一圈。e3 大輪約 8.88 年一圈，馱著銷槽輪跟隨月亮近地點。</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1px;background:var(--panel);border:1px solid var(--line)}
+.card{outline:1px solid var(--line);padding:16px 18px 18px;display:grid;gap:6px;align-content:start}
+.card h3{font-size:18px}
+.card .when{font-size:12.5px;color:var(--verdigris);letter-spacing:.06em}
+.card p{font-size:14.5px;line-height:1.7}
+.card.wide{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 28px}
+.card.wide>div{display:grid;gap:6px;align-content:start}
+.kin{font-size:12px;border:1px solid var(--line);padding:0 7px;border-radius:2px;justify-self:start;color:var(--muted)}
+.kin.g{border-color:var(--bronze);color:var(--bronze)} .kin.s{border-color:var(--zhu);color:var(--zhu)}
+</style>
+<style>
+.hun-br{font-family:var(--f-glyph);font-size:15px;font-weight:700;fill:var(--ink)}
+.hun-sky{fill:#151210;stroke:var(--bronze);stroke-width:1.2}
+.hun-sunring{fill:none;stroke:var(--bronze);stroke-width:.8;opacity:.7}
+.hun-moonring{fill:none;stroke:var(--verdigris);stroke-width:.8;opacity:.7}
+.wheel-rim{fill:none;stroke:var(--ink);stroke-width:2.4;opacity:.75}
+.wheel-spoke{stroke:var(--ink);stroke-width:.9;opacity:.55}
+#sec-china .read{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#sec-china blockquote{margin:0;padding-left:12px;border-left:2px solid var(--bronze);font-family:var(--f-glyph);font-size:15.5px;line-height:1.75}
+#r-odo{font-variant-numeric:tabular-nums;font-size:15px;color:var(--bronze)}
+.su-q{stroke:var(--verdigris);stroke-width:.7;opacity:.85} .su-h{stroke:var(--bronze);stroke-width:1.3} .su-dot{fill:var(--bronze)}
+.su-door{stroke:var(--ink);stroke-width:1} .su-bell{fill:var(--panel);stroke:var(--line);stroke-width:1.2} .su-bell.on{fill:var(--bronze);stroke:var(--bronze)}
+.su-bellt{font-family:var(--f-glyph);font-size:15px;fill:var(--ink)} .su-bell.on+text{fill:#1a1408}
+#su{max-width:380px;margin-inline:auto}
+</style>
+<section class="sec" id="sec-china" aria-labelledby="h-china">
+  <h2 id="h-china">中國的齒輪用在哪裡</h2>
+  <p>式盤確實沒有機械結構：一塊盤、一根軸，全靠手。但同時代的中國有齒輪，戰國到漢的銅鐵齒輪、棘輪都有出土。它們後來用在三件事上：計數（記里鼓車）、定向（指南車）、轉天（水運渾象）。天文這一路走的不是手搖，是水運：讓漏壺帶著天球按真實的速度自己轉。</p>
+  <p>更要緊的是兩邊手裡的數是同一套。四分曆以十九年七閏為一章，七十六年為一蔀（《淮南子·天文訓》稱一紀），就是 Metonic 與 Callippic 兩個週期。曆家說日行一度、月行十三度十九分度之七，13 7/19 ＝ 254/19，正是 Antikythera 月亮輪系的傳動比。希臘那邊把這個比切進了齒數；漢初這邊把它留在算籌和曆譜裡，後來才在渾象上做成機器。</p>
+  <div class="cards">
+    <div class="card wide">
+      <div>
+        <span class="kin g">式盤加 Antikythera：天自己轉</span>
+        <h3>水運渾象</h3>
+        <p class="when">張衡，2 世紀前期・一行與梁令瓚，725 年・蘇頌，1092 年</p>
+        <p>把式盤的天盤做成不取整、不用手的版本，再把日月掛上去，就是渾象。《舊唐書·天文志》記開元十三年一行、梁令瓚所造：「又別置二輪絡在天外，綴以日月，令得運行。每天西轉一匝，日東行一度，月行十三度十九分度之七，凡二十九轉有餘而日月會，三百六十五轉而日行匝。」右圖照這幾句話動：外圈十二辰不動，天一晝夜轉一匝，金珠是日，青珠是月。</p>
+        <p class="fx">日一日行 1 度，月行 13 7/19 度；365¼ 度一周天<br>29.53 轉日月一會（朔策 29 又 940 分之 499 日）</p>
+        <dl class="read">
+          <div><dt>日所在</dt><dd id="r-hsun">—</dd></div>
+          <div><dt>月所在</dt><dd id="r-hmoon">—</dd></div>
+          <div><dt>月去日</dt><dd id="r-hgap">—</dd></div>
+          <div><dt>上次相會後天已轉</dt><dd id="r-hturn">—</dd></div>
+        </dl>
+      </div>
+      <div>
+        <svg id="hun" viewBox="-210 -210 420 420" role="img" aria-label="水運渾象示意：外圈十二辰不動，內圈天球連同日月轉動"></svg>
+        <p class="fx" style="color:var(--muted);font-size:12.5px">這一具不能拖。它由水輪帶動，請用上方的「時辰／秒」讓它自己走。宿度照式盤等分，位置是示意。</p>
+        <div class="scroll"><svg id="tr-liu" viewBox="0 0 330 236" role="img" aria-label="劉仙洲設想的日月輪系"></svg></div>
+        <p class="fx" style="color:var(--muted);font-size:12.5px">劉仙洲為一行（725）、張思訓（979）、王黼（1124）等人的水運渾象設想的日月輪系，齒數見 Needham 等書中圖 37。上排 12 → 60、6 → 72、12 → 73，合 1/365。下排 127 → 73、6 → 15、6 → 114，合 254/6935，就是以 365 度計每日行 13 7/19 度。下排的 127 齒和 Antikythera 的 d2 輪是同一個數，因為 254 ＝ 2 × 127。Needham 等懷疑 725 年做得出同心軸和奇數齒的輪。這是假設復原，不是文獻記載。</p>
+      </div>
+    </div>
+    <div class="card wide">
+      <div>
+        <span class="kin g">齒輪當計數器</span>
+        <h3>記里鼓車</h3>
+        <p class="when">漢晉已有記載・齒數見《宋史·輿服志》天聖五年（1027）盧道隆制</p>
+        <p>車輪轉一百圈是一里，木人擊鼓；轉一千圈是十里，另一木人擊鐲。這和 Antikythera 的曆法輪系是同一種用法：拿齒數比把一個轉動除成幾個慢的計數。希臘羅馬也有同類的里程車，Vitruvius 和 Heron 都寫過。</p>
+        <p class="fx">足輪圍 18 尺，一圈 3 步<br>立輪 18 → 下平輪 54：三圈帶一圈<br>旋風輪 3 → 中平輪 100：<b>100</b> 圈一里，擊鼓<br>小平輪 10 → 上平輪 100：<b>1000</b> 圈十里，擊鐲</p>
+        <div class="grp"><button class="chip" data-odo="10">走 10 步</button><button class="chip" data-odo="300">走 1 里</button><button class="chip" data-odo="reset">歸零</button></div>
+        <p class="dyn" id="r-odo">—</p>
+      </div>
+      <div>
+        <div class="scroll"><svg id="tr-odo" viewBox="0 0 330 172" role="img" aria-label="記里鼓車輪系"></svg></div>
+        <p class="fx" style="color:var(--muted);font-size:12.5px">也可以直接拖足輪。畫成平面是為了看清楚；原器的立輪豎著，和平輪成直角嚙合。</p>
+      </div>
+    </div>
+    <div class="card">
+      <span class="kin">實物</span>
+      <h3>出土的齒輪</h3>
+      <p class="when">戰國至漢</p>
+      <p>戰國已有銅棘輪。山西薛家崖出過秦代齒輪，河北保定出過西漢齒輪，陝西紅慶村出過漢代人字齒輪，漢文帝霸陵的陪葬坑裡有一枚 32 齒的銅齒輪。它們大多說不清是什麼機器上的零件，霸陵那枚還有人認為是禮器。能確定的只有一點：造式盤的那個時代，工匠手裡有齒輪，但沒有一件是和天文儀器一起出土的。</p>
+    </div>
+    <div class="card">
+      <span class="kin g">轉天：最早的記載</span>
+      <h3>張衡的漏水轉渾象</h3>
+      <p class="when">東漢順帝時，2 世紀前期</p>
+      <p>渾象上有黃赤道、二十四氣、二十八宿和日月五星，「以漏水轉之，星中出沒與天相應」。階下另有「瑞輪蓂莢」，「隨月盈虛，依曆開落」，是一個跟著月相開合的機械曆。裡面是什麼輪系，文獻沒有說。</p>
+    </div>
+    <div class="card">
+      <span class="kin g">轉天：日月上了輪</span>
+      <h3>一行、梁令瓚的水運渾天</h3>
+      <p class="when">唐開元十三年，725 年</p>
+      <p>注水激輪，一晝夜天轉一周，日月各有一輪按自己的速度走，另有木人每刻擊鼓、每辰撞鐘。史書說櫃中「各施輪軸，鉤鍵交錯，關鎖相持」，一般認為其中已有擒縱裝置。齒數沒有留下來，上面那兩排輪系是劉仙洲的假設。</p>
+    </div>
+    <div class="card wide">
+      <div>
+        <span class="kin g">轉天：有圖有尺寸</span>
+        <h3>蘇頌的水運儀象台</h3>
+        <p class="when">北宋・1086 年始作・《新儀象法要》1092 年成書</p>
+        <p>頂層渾儀，中層渾象，下層五重木閣報時。動力是一個徑 11 尺、72 輻、36 個受水壺的樞輪，靠擒縱「天衡」一壺一壺放行。樞軸前端的小輪帶動直立的天柱：天柱中輪撥動晝夜機輪，上輪帶動渾儀。後來又把天柱換成鐵鏈傳動的「天梯」。</p>
+        <p>右圖只模擬報時這一段，因為只有它的齒數我核對到了：晝夜機輪裡帶齒的一重（撥牙機輪）600 牙，一日一周。一日百刻，十二時各分初、正，共二十四個時刻；600 是 100 與 24 的最小公倍數，所以每刻（6 牙）、每個時初時正（25 牙）都正好落在一顆牙上。時初紅衣木人出報、搖鈴，時正紫衣木人出報、撞鐘，每刻綠衣木人出報、擊鼓。</p>
+        <p class="fx">一牙 ＝ 2 分 24 秒・一刻 ＝ 6 牙・半個時辰 ＝ 25 牙<br>時初正司辰輪徑 7.3 尺，木人 24；報刻司辰輪徑 7.2 尺，木人 96</p>
+        <dl class="read">
+          <div><dt>門前對到</dt><dd id="r-sutooth">—</dd></div>
+          <div><dt>門中木人</dt><dd id="r-sujack">—</dd></div>
+          <div><dt>最近一響</dt><dd id="r-susound">—</dd></div>
+        </dl>
+      </div>
+      <div>
+        <svg id="su" viewBox="-162 -162 324 324" role="img" aria-label="蘇頌水運儀象台的報時輪：600 牙，一日一周"></svg>
+        <p class="fx" style="color:var(--muted);font-size:12.5px">用「刻／秒」看最清楚。外圈細線是百刻，粗線是二十四個時初時正。樞輪到這一輪之間各輪的齒數，在我手上的掃描缺頁裡，所以沒有畫。Needham 等另提到蘇頌用過一個 487 牙的輪。</p>
+      </div>
+    </div>
+    <div class="card">
+      <span class="kin">定向</span>
+      <h3>指南車</h3>
+      <p class="when">三國馬鈞以下屢有重造・《宋史》載 1027 年、1107 年兩制</p>
+      <p>車身轉向時，齒輪把車上的木人反向帶回同樣的角度，手臂始終指南。它不用磁，全靠輪系。和記里鼓車一樣屬於鹵簿儀仗，是做給皇帝出行看的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-islam" aria-labelledby="h-islam">
+  <h2 id="h-islam">伊朗與阿拉伯世界的同類</h2>
+  <p>有，而且確實都晚。齒輪曆一系從拜占庭日晷曆（5–6 世紀）到 al-Bīrūnī（約 1000 年）再到伊斯法罕的星盤（1221–2 年）；占盤一系有 zāʾirja 與地占儀。最有意思的是伊斯法罕那件，它把兩種機理裝進了同一件器物。</p>
+  <div class="cards">
+    <div class="card wide biruni">
+      <div>
+        <span class="kin g">近 Antikythera：齒輪曆</span>
+        <h3>al-Bīrūnī 的「月盒」 Ḥuqq al-qamar</h3>
+        <p class="when">約 1000 年・花剌子模／加茲尼</p>
+        <p>記在他論星盤製作的書裡。八枚齒輪顯示月相、月齡、日月在黃道的位置。輪系和倫敦科學博物館藏的拜占庭日晷曆同型，是 Antikythera 傳統留下的後裔。精度粗得多：一個朔望月差 0.03 日，一年差 1.2 日，他自己也說只是近似。</p>
+        <p class="fx">7 → 59：月相盤 59 日一圈，盤上兩個月面，合 <b>29.5</b> 日<br>19 → 59，24 → 48：太陽 <b>366.4</b> 日一圈<br>10 → 40：月亮 <b>28</b> 日一圈</p>
+      </div>
+      <div>
+        <div class="scroll"><svg id="tr-biruni" viewBox="0 0 330 150" role="img" aria-label="al-Bīrūnī 月盒的八輪"></svg></div>
+        <p class="fx" style="color:var(--muted);font-size:12.5px">跟著上方時刻轉。驅動軸七日一圈。書中給了四種方案，這裡畫的是 Price 1959 所錄的一組：40–10＋7–59＋19–59＋24–48。手稿插圖畫得不準，照圖數出來是 7、10、20、23、40、48、59、58。Needham 等（頁 77）引作 40—10＋7—59＋24—48，少 19—59 一對。</p>
+      </div>
+    </div>
+    <div class="card">
+      <span class="kin g">近 Antikythera：中間一環</span>
+      <h3>拜占庭日晷曆</h3>
+      <p class="when">400–600 年・倫敦科學博物館</p>
+      <p>可攜式日晷背後接一組齒輪曆，日晷盤上刻了十六處地名。現存四件殘件：日晷盤、提梁、連著齒輪的月相盤、帶棘輪與兩枚齒輪的軸。已知第二早的齒輪曆，Antikythera 與 al-Bīrūnī 之間就靠它接上。</p>
+    </div>
+    <div class="card">
+      <span class="kin s">近式盤：一層天壓一層地</span>
+      <h3>星盤 asṭurlāb</h3>
+      <p class="when">希臘化時代已有理論・8 世紀起在伊斯蘭世界大量製作</p>
+      <p>鏤空的星網（ʿankabūt，拉丁 rete）壓在刻有地平座標的盤上轉。把太陽當天在黃道上的位置撥到時刻線，整片天的朝向就定了。這一步就是月將加時，只是刻度連續、星是真星。</p>
+    </div>
+    <div class="card">
+      <span class="kin g">兩者合一</span>
+      <h3>伊斯法罕的齒輪曆星盤</h3>
+      <p class="when">618 AH／1221–2 年・Muḥammad ibn Abī Bakr 製・牛津科學史博物館 inv. 48213</p>
+      <p>正面是星盤，背面三個窗：月相、月齡、日月在黃道上的相對位置。裡面的輪系由一根隨星網轉動的中軸帶動，所以「撥天盤」這個動作直接驅動「曆法輪系」。現存最早的完整齒輪機械。</p>
+    </div>
+    <div class="card">
+      <span class="kin s">近式盤：盤加演算口訣</span>
+      <h3>Zāʾirja <span lang="ar" dir="rtl">زايرجة</span></h3>
+      <p class="when">12 世紀以降・馬格里布</p>
+      <p>同心圓盤上排滿字母與數，照規則從問句的字母推出答句。Ibn Khaldūn《歷史緒論》把它歸在字母術之下，題名 al-Sabtī 的《世界 zāʾirja》講得最細。就「一塊盤加一套演算規則出占辭」而言，它比任何齒輪機械都更像六壬。</p>
+    </div>
+    <div class="card">
+      <span class="kin s">近式盤：占具</span>
+      <h3>摩蘇爾工匠的地占儀</h3>
+      <p class="when">639 AH／1241–2 年・Muḥammad ibn Khutlukh al-Mawṣilī 製・大英博物館</p>
+      <p>銅板上一排排小轉盤，撥出地占（ʿilm al-raml）的點陣圖形再解讀。它算的是隨機起卦，不模擬天象，和式盤只在「用轉盤出占」這一點上相通。</p>
+    </div>
+    <div class="card">
+      <span class="kin">更早的伊朗：只有文獻</span>
+      <h3>Khosrow II 的寶座 Taxt-i Tāqdīs</h3>
+      <p class="when">7 世紀初・薩珊</p>
+      <p>Firdawsī 說寶座上飾有七境、七曜與黃道十二宮，後人稱它為天文寶座。沒有實物，也無法確知有沒有會動的部分。</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 40px}
+.notes h3{font-size:17px;margin-bottom:6px}
+.notes ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.75;color:var(--muted)}
+.notes li{margin-bottom:5px}
+.notes li b{color:var(--ink);font-weight:600}
+</style>
+<section class="sec" aria-labelledby="h-notes">
+  <h2 id="h-notes">這個模擬做了哪些假設</h2>
+  <div class="notes">
+    <div>
+      <h3 style="color:var(--bronze)">Antikythera</h3>
+      <ul>
+        <li><b>齒數</b>取 Freeth 等 2006、2008 的復原。b1 取 224 齒（也有數作 223 的）。n2、n3、o1、p1、p2、q1 等輪沒有實物，是推定。</li>
+        <li><b>起算點</b>：Saros 盤第 1 格取前 205 年 4 月 28–29 日的朔；Metonic 盤與賽會盤晚四個月，從前 205 年 8 月 23 日的朔起算（Carman 與 Evans 2014；Iversen 2017；Jones 2020）。另有前 178 年等說。</li>
+        <li>日針走平太陽。月針含銷槽不等式，幅度取約 6.3°。<b>行星沒做</b>：Freeth 等 2021 的行星輪系是推測復原。</li>
+        <li>Saros 盤上的點是照 223 朔望月＝242 交點月推出的可能有食之月，<b>不是原器 51 格的刻文</b>（原器記 38 次月食、27 次日食）。</li>
+        <li>Metonic 盤的置閏位置按均勻分配，原器實際閏在哪幾格尚無定論。月名用盤上的科林斯系月名。</li>
+        <li>盤面零點朝向、螺旋起點為示意。曆環是 365 孔還是 354 孔近年有爭議，這裡按 365 日埃及曆。</li>
+        <li>「月針與平均天象之差」假設從起算點一路搖到當下、中間不重新校準。</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color:var(--zhu)">式盤</h3>
+      <ul>
+        <li><b>佈局</b>據阜陽雙古堆 M1 六壬式盤的報告：天盤北斗、正至十二、二十八宿；地盤天干、地支、二十八宿，朱線兩重。字形改用通行寫法（原器「房」作方、「張」作長、「翼」作羽）。</li>
+        <li>天盤內側的地支小字是我加的輔助標注，原器只有月數。北斗的形狀為示意，杓指八月將（辰），與報告一致。</li>
+        <li><b>月將</b>以太陽真黃經過中氣換將。漢曆用平氣，交界前後可差一兩日。月將名用後世通行寫法；徵明後世避宋諱作登明。</li>
+        <li><b>日干支</b>以子初（23 時）換日。</li>
+        <li><b>四課</b>按傳世六壬法。初傳只做了賊剋與比用兩法，涉害、遙剋、昴星、別責、八專、伏吟、返吟沒做，遇到會標出來。這套成熟的課式晚於漢初，不能直接當成這件器物當年的用法。</li>
+        <li>青色小圈用太陽黃經代替赤經，忽略黃赤交角與時差，誤差在兩三度內。</li>
+        <li>日月位置用 Meeus 的平均根數，未作 ΔT 與地方時修正。</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color:var(--bronze)">中國的齒輪</h3>
+      <ul>
+        <li><b>渾象模型</b>只用了文獻裡的三個數：天一日一匝、日行一度、月行十三度十九分度之七。日的位置取當日太陽黃經，月從起算朔按朔策 29 又 940 分之 499 日推。宿度照式盤等分，不是實測宿度。唐宋原器的齒數或無記載、或未查到，所以畫的是環與珠，不是齒輪。</li>
+        <li><b>《舊唐書·天文志》引文</b>的內容與 Needham 等的英譯（頁 77）相符，核到「月行十三度十九分度之七」為止，其後在我手上的掃描缺頁裡；中文字句仍未對原書。<b>記里鼓車各輪齒數</b>（《宋史·輿服志》）未及覆核原文，引用前請核對；齒數與「百轉一里、千轉十里」相符。</li>
+        <li>記里鼓車畫成平面嚙合，大小按齒數等比例，不是原器尺寸。出土齒輪一條據中文報導整理。</li>
+        <li><b>蘇頌一段</b>據 Needham 等對《新儀象法要》卷下的英譯：樞輪尺寸與壺數、600 牙、木人服色與鈴鼓鐘、兩輪直徑與木人數。百刻按全日均分、自子正起算，依該書的注。我手上的掃描只有單數頁，天柱各輪與那個 487 牙之輪的出處都在缺頁裡。「撥牙機輪」一名未及對原書。</li>
+        <li><b>劉仙洲輪系</b>的齒數據 Needham 等頁 77 與圖 37。各輪畫的是相對於天球的轉速，以天球一日一轉為輸入；原圖怎樣用同心軸把它疊到天球上，這裡沒有畫。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>出處</h3>
+      <ul>
+        <li>Freeth 等，<i>Nature</i> 444 (2006)；Freeth、Jones、Steele、Bitsakis，<i>Nature</i> 454 (2008)。</li>
+        <li>Carman &amp; Evans, <i>Archive for History of Exact Sciences</i> 68 (2014)。</li>
+        <li><a href="https://ascsa.edu.gr/publications/hesperia/article/86/1/129-203">Iversen, <i>Hesperia</i> 86 (2017)</a>；<a href="https://dlib.nyu.edu/awdl/isaw/isaw-papers/17">Jones, <i>ISAW Papers</i> 17 (2020)</a>。</li>
+        <li>嚴敦傑〈關於西漢初期的式盤和占盤〉、殷滌非〈西漢汝陰侯墓出土的占盤和天文儀器〉，《考古》1978 年 5 期；嚴敦傑〈式盤綜述〉，《考古學報》1985 年 4 期。</li>
+        <li><a href="http://kaogu.cn/cn/kaoguyuandi/kaogubaike/2013/1025/34286.html">考古網〈汝陰侯漢墓式盤占盤〉</a>。</li>
+        <li><a href="https://resolve.cambridge.org/core/journals/early-china/article/notion-of-shi-and-some-related-terms-in-qinhan-calendrical-astrology/9902CD3C342AB764ACA286971C80B09C">Kalinowski, “The Notion of <i>Shi</i> 式”, <i>Early China</i></a>。</li>
+        <li>Price, “On the Origin of Clockwork, Perpetual Motion Devices, and the Compass” (1959)；Hill, “Al-Bīrūnī’s Mechanical Calendar”；Field &amp; Wright, “Gears from the Byzantines”，<i>Annals of Science</i> 42 (1985)。</li>
+        <li><a href="https://hsm.ox.ac.uk/node/345791">牛津科學史博物館 inv. 48213</a>；<a href="https://islamicworld.britishmuseum.org/collection/RRM10451">大英博物館地占儀</a>；<a href="https://collection.sciencemuseumgroup.org.uk/objects/co1082/byzantine-portable-universal-altitude-sundial-with-geared-calendrical-device-sundial-perpetual-calendar">科學博物館拜占庭日晷曆</a>。</li>
+        <li>《舊唐書·天文志上》；《宋史·輿服志一》；蘇頌《新儀象法要》。</li>
+        <li>Needham, Wang &amp; Price, <i>Heavenly Clockwork</i>，第二版 (1986)，頁 31–57、77；劉仙洲的復原據該書轉引。張蔭麟的記里鼓車復原。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script id="model">
+const Model=(()=>{
+'use strict';
+const mod=(a,n)=>((a%n)+n)%n, rad=d=>d*Math.PI/180, sin=d=>Math.sin(rad(d)), cos=d=>Math.cos(rad(d));
+
+/* 曆日：1582-10-15 以前用儒略曆，y 為天文紀年（前 205 年 = -204） */
+function jdFromDate(y,m,d){
+  let Y=y,M=m; if(M<=2){Y-=1;M+=12;}
+  let B=0;
+  if(y>1582||(y===1582&&(m>10||(m===10&&d>=15)))){const A=Math.floor(Y/100);B=2-A+Math.floor(A/4);}
+  return Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+B-1524.5;
+}
+function dateFromJD(jd){
+  const Z=Math.floor(jd+0.5),F=jd+0.5-Z; let A=Z;
+  if(Z>=2299161){const a=Math.floor((Z-1867216.25)/36524.25);A=Z+1+a-Math.floor(a/4);}
+  const B=A+1524,C=Math.floor((B-122.1)/365.25),D=Math.floor(365.25*C),E=Math.floor((B-D)/30.6001);
+  const d=B-D-Math.floor(30.6001*E),m=E<14?E-1:E-13,y=m>2?C-4716:C-4715;
+  return {y,m,d,frac:F,greg:Z>=2299161};
+}
+
+/* 平均根數（Meeus） */
+const Tc=jd=>(jd-2451545)/36525;
+function sunMeanLon(jd){const t=Tc(jd);return 280.46646+36000.76983*t+0.0003032*t*t;}
+function sunTrueLon(jd){const t=Tc(jd),M=357.52911+35999.05029*t-0.0001537*t*t;
+  const C=(1.914602-0.004817*t-0.000014*t*t)*sin(M)+(0.019993-0.000101*t)*sin(2*M)+0.000289*sin(3*M);
+  return mod(sunMeanLon(jd)+C,360);}
+function moonMeanLon(jd){const t=Tc(jd);return 218.3164477+481267.88123421*t-0.0015786*t*t;}
+function moonMeanElong(jd){const t=Tc(jd);return 297.8501921+445267.1114034*t-0.0018819*t*t;}
+function moonMeanAnom(jd){const t=Tc(jd);return 134.9633964+477198.8675055*t+0.0087414*t*t;}
+function moonArgLat(jd){const t=Tc(jd);return 93.2720950+483202.0175233*t-0.0036539*t*t;}
+
+/* ── Antikythera ── */
+const YEAR=365.2422, SYN=29.530589;
+const TEETH={a1:48,b1:224,b2:64,b3:32,c1:38,c2:48,d1:24,d2:127,e1:32,e2:32,e3:223,e4:188,e5:50,e6:50,f1:53,f2:30,g1:54,g2:20,h1:60,h2:15,i1:60,k1:50,k2:50,l1:38,l2:53,m1:96,m2:15,m3:27,n1:53,n2:57,n3:15,o1:60,p1:60,p2:12,q1:60};
+const Z=TEETH;
+const RATE={
+  moon:(Z.b2/Z.c1)*(Z.c2/Z.d1)*(Z.d2/Z.e2),            // 254/19
+  l:Z.b2/Z.l1, m:(Z.b2/Z.l1)*(Z.l2/Z.m1),
+  met:(Z.b2/Z.l1)*(Z.l2/Z.m1)*(Z.m2/Z.n1),              // 5/19
+  e3:(Z.b2/Z.l1)*(Z.l2/Z.m1)*(Z.m3/Z.e3)
+};
+RATE.games=RATE.met*Z.n2/Z.o1;                           // 1/4
+RATE.p=RATE.met*Z.n3/Z.p1; RATE.call=RATE.p*Z.p2/Z.q1;   // 1/76
+RATE.f=RATE.e3*Z.e4/Z.f1; RATE.saros=RATE.f*Z.f2/Z.g1;   // 940/4237
+RATE.h=RATE.saros*Z.g2/Z.h1; RATE.exel=RATE.h*Z.h2/Z.i1;
+RATE.crank=Z.b1/Z.a1;
+const MPY=RATE.moon-1;                                   // 朔望月／年 = 235/19
+const PIN_E=0.11, MET_LAG=4, CRANK_DAYS=YEAR/RATE.crank;
+
+let EPOCH=jdFromDate(-204,4,28)+0.5;                     // 前 205 年 4 月 28 日附近的平朔
+for(let i=0;i<6;i++){const D=mod(moonMeanElong(EPOCH)+180,360)-180;EPOCH-=D/12.190749;}
+const E0={sun:sunMeanLon(EPOCH),anom:moonMeanAnom(EPOCH),F:moonArgLat(EPOCH)};
+
+const yStart=j=>Math.round(j*235/19);
+function nodeDist(F){return Math.abs(mod(F+90,180)-90);}
+const ECL_SOLAR=16.5, ECL_LUNAR=12;
+function eclipseOfCell(k){ // k: 0..222
+  const step=360*242/223;
+  return {solar:nodeDist(E0.F+step*k)<ECL_SOLAR, lunar:nodeDist(E0.F+step*(k+0.5))<ECL_LUNAR};
+}
+function mech(t){
+  const y=(t-EPOCH)/YEAR;
+  const sun=mod(E0.sun+360*y,360);
+  const anom=mod(E0.anom+360*y*(RATE.moon-RATE.e3),360);
+  const eq=Math.atan2(PIN_E*sin(anom),1-PIN_E*cos(anom))*180/Math.PI;
+  const moonMean=mod(E0.sun+360*y*RATE.moon,360);
+  const moon=mod(moonMean+eq,360), elong=mod(moon-sun,360);
+  const months=y*MPY;
+  const sarosPos=mod(months,223), metPos=mod(months-MET_LAG,235);
+  const mi=Math.floor(metPos); let yi=0; while(yi<18&&yStart(yi+1)<=mi)yi++;
+  const metYearsAbs=(months-MET_LAG)/MPY;
+  const drift=mod(moonMean-moonMeanLon(t)+180,360)-180;
+  const n=Math.floor(t+0.5)-1448638, egFrac=mod(t+0.5-1448638,365), doy=mod(n,365);
+  return {y,sun,moon,moonMean,anom,eq,elong,months,sarosPos,metPos,
+    metYear:yi,metMonth:mi-yStart(yi),
+    gamesYear:Math.floor(mod(metYearsAbs,4)), callQuarter:Math.floor(mod(metYearsAbs/19,4)),
+    exel:Math.floor(mod(months/223,3)), drift,
+    eg:{doy,frac:egFrac,m:Math.floor(doy/30),d:doy%30+1}};
+}
+
+/* ── 式盤 ── */
+const STEM_LODGE=[2,4,5,7,5,7,8,10,11,1];       // 甲寅 乙辰 丙戊巳 丁己未 庚申 辛戌 壬亥 癸丑
+const STEM_EL=[0,0,1,1,2,2,3,3,4,4];            // 木火土金水
+const BR_EL=[4,2,0,0,2,1,1,2,3,3,2,4];
+const ke=(a,b)=>b===(a+2)%5;
+function lessons(stem,branch,s){
+  const up=e=>mod(e-s,12);
+  const u1=up(STEM_LODGE[stem]),u2=up(u1),u3=up(branch),u4=up(u3);
+  return [{up:u1,lowStem:stem,lowEl:STEM_EL[stem]},{up:u2,low:u1,lowEl:BR_EL[u1]},{up:u3,low:branch,lowEl:BR_EL[branch]},{up:u4,low:u3,lowEl:BR_EL[u3]}];
+}
+function chuan(L,stem,s){
+  if(s===0)return {note:'fuyin'};
+  if(s===6)return {note:'fanyin'};
+  const up=e=>mod(e-s,12);
+  const zei=L.filter(l=>ke(l.lowEl,BR_EL[l.up])), kee=L.filter(l=>ke(BR_EL[l.up],l.lowEl));
+  const kind=zei.length?'賊':'剋'; let cand=zei.length?zei:kee;
+  if(!cand.length)return {note:'none'};
+  let ups=[...new Set(cand.map(l=>l.up))], name;
+  if(ups.length===1)name=kind==='賊'?'chongshen':'yuanshou';
+  else{
+    ups=ups.filter(u=>u%2===stem%2);
+    if(ups.length!==1)return {note:kind==='賊'?'shehaiZei':'shehaiKe'};
+    name='zhiyi';
+  }
+  const c1=ups[0],c2=up(c1),c3=up(c2);
+  return {chu:c1,zhong:c2,mo:c3,name};
+}
+function shi(t){
+  const lam=sunTrueLon(t), M=mod(10-Math.floor(lam/30),12);
+  const hours=dateFromJD(t).frac*24, H=Math.floor(mod(hours+1,24)/2), s=mod(H-M,12);
+  const gz=mod(Math.floor(t+0.5+1/24)+49,60), stem=gz%10, branch=gz%12;
+  const sc=hours/2-(10.5-lam/30);
+  const err=(mod(sc-s+6,12)-6)*30;
+  const L=lessons(stem,branch,s);
+  return {lam,M,H,s,hours,gz,stem,branch,sc,err,gang:mod(4+s,12),L,chuan:chuan(L,stem,s)};
+}
+return {mod,sin,cos,jdFromDate,dateFromJD,sunTrueLon,sunMeanLon,moonMeanLon,moonMeanElong,YEAR,SYN,TEETH,RATE,MPY,EPOCH,E0,CRANK_DAYS,MET_LAG,mech,eclipseOfCell,shi,lessons,chuan};
+})();
+if(typeof module!=='undefined')module.exports=Model;
+</script>
+
+<script>
+(()=>{
+'use strict';
+const M=Model,{mod,sin,cos,RATE,TEETH}=M;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const f=n=>(+n).toFixed(2);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const STEMS='甲乙丙丁戊己庚辛壬癸', BR='子丑寅卯辰巳午未申酉戌亥';
+const JIANG=['神后','大吉','功曹','太衝','天罡','太乙','勝光','小吉','傳送','從魁','河魁','徵明'];
+const MNUM=['正','二','三','四','五','六','七','八','九','十','十一','十二'];
+const LODGES=[...'角亢氐房心尾箕斗牛女虛危室壁奎婁胃昴畢觜參井鬼柳星張翼軫'];
+const ZQ=['春分','穀雨','小滿','夏至','大暑','處暑','秋分','霜降','小雪','冬至','大寒','雨水'];
+const ZOD_GR=['ΚΡΙΟΣ','ΤΑΥΡΟΣ','ΔΙΔΥΜΟΙ','ΚΑΡΚΙΝΟΣ','ΛΕΩΝ','ΠΑΡΘΕΝΟΣ','ΧΗΛΑΙ','ΣΚΟΡΠΙΟΣ','ΤΟΞΟΤΗΣ','ΑΙΓΟΚΕΡΩΣ','ΥΔΡΟΧΟΟΣ','ΙΧΘΥΕΣ'];
+const ZOD_ZH=['白羊','金牛','雙子','巨蟹','獅子','室女','天秤','天蠍','人馬','摩羯','寶瓶','雙魚'];
+const EG_GR=['ΘΩΘ','ΦΑΩΦΙ','ΑΘΥΡ','ΧΟΙΑΚ','ΤΥΒΙ','ΜΕΧΕΙΡ','ΦΑΜΕΝΩΘ','ΦΑΡΜΟΥΘΙ','ΠΑΧΩΝ','ΠΑΥΝΙ','ΕΠΙΦΙ','ΜΕΣΟΡΗ'];
+const MET_GR=['ΦΟΙΝΙΚΑΙΟΣ','ΚΡΑΝΕΙΟΣ','ΛΑΝΟΤΡΟΠΙΟΣ','ΜΑΧΑΝΕΥΣ','ΔΩΔΕΚΑΤΕΥΣ','ΕΥΚΛΕΙΟΣ','ΑΡΤΕΜΙΣΙΟΣ','ΨΥΔΡΕΥΣ','ΓΑΜΕΙΛΙΟΣ','ΑΓΡΙΑΝΙΟΣ','ΠΑΝΑΜΟΣ','ΑΠΕΛΛΑΙΟΣ'];
+const GAMES=['ΙΣΘΜΙΑ・ΟΛΥΜΠΙΑ','ΝΕΜΕΑ・ΝΑΑ','ΙΣΘΜΙΑ・ΠΥΘΙΑ','ΝΕΜΕΑ・ΑΛΙΕΙΑ'];
+const BR_PY=['zǐ','chǒu','yín','mǎo','chén','sì','wǔ','wèi','shēn','yǒu','xū','hài'];
+const ST_PY=['jiǎ','yǐ','bǐng','dīng','wù','jǐ','gēng','xīn','rén','guǐ'];
+const JIANG_PY=['Shénhòu','Dàjí','Gōngcáo','Tàichōng','Tiāngāng','Tàiyǐ','Shèngguāng','Xiǎojí','Chuánsòng','Cóngkuí','Hékuí','Zhēngmíng'];
+const ZQ_PY=['Chūnfēn','Gǔyǔ','Xiǎomǎn','Xiàzhì','Dàshǔ','Chǔshǔ','Qiūfēn','Shuāngjiàng','Xiǎoxuě','Dōngzhì','Dàhán','Yǔshuǐ'];
+const LODGE_PY=['jiǎo','kàng','dī','fáng','xīn','wěi','jī','dǒu','niú','nǚ','xū','wēi','shì','bì','kuí','lóu','wèi','mǎo','bì','zī','shēn','jǐng','guǐ','liǔ','xīng','zhāng','yì','zhěn'];
+const ZOD_EN=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const EG_EN=['Thoth','Phaophi','Hathyr','Choiak','Tybi','Mecheir','Phamenoth','Pharmouthi','Pachon','Payni','Epiphi','Mesore'];
+const MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let lang='zh'; const SVGT=[], I18N=[], ATTR=[];
+
+/* ── 狀態 ── */
+const HOT=window.claude&&window.claude.hot;
+const state={t:M.jdFromDate(-164,3,1)+18/24, speed:0, acc:0, odo:0, odoT:0};
+if(HOT&&HOT.snapshot)HOT.snapshot(()=>({t:state.t}));
+let dirty=true;
+
+/* ── 幾何 ── */
+const P=(r,a)=>[r*sin(a),-r*cos(a)];          // 自上方順時針（Antikythera 各盤）
+const Pb=(r,a)=>[-r*sin(a),r*cos(a)];         // 自下方順時針（式盤：子在下，卯在左）
+let uid=0;
+function arcText(defs,g,txt,r,a0,a1,cls,autoflip){
+  const mid=(a0+a1)/2, flip=autoflip&&mid>90&&mid<270, id='ap'+(uid++);
+  const rr=flip?r+3.4:r-3.4, [x0,y0]=P(rr,flip?a1:a0), [x1,y1]=P(rr,flip?a0:a1);
+  el('path',{id,d:`M${f(x0)},${f(y0)} A${rr},${rr} 0 0 ${flip?0:1} ${f(x1)},${f(y1)}`},defs);
+  const t=el('text',{class:cls,'text-anchor':'middle'},g);
+  const tp=el('textPath',{href:'#'+id,startOffset:'50%'},t); tp.textContent=txt;
+}
+function seg(g,r0,r1,a,cls,fn=P){const [x0,y0]=fn(r0,a),[x1,y1]=fn(r1,a);return el('line',{x1:f(x0),y1:f(y0),x2:f(x1),y2:f(y1),class:cls},g);}
+
+/* ── 正面盤 ── */
+const front={};
+function buildFront(){
+  const s=$('#front'), defs=el('defs',{},s);
+  el('circle',{r:206,class:'plate'},s);
+  const zg=el('g',{},s);
+  el('circle',{r:176,class:'ring'},zg); el('circle',{r:146,class:'ring'},zg);
+  for(let i=0;i<12;i++){seg(zg,146,176,i*30,'ring');arcText(defs,zg,ZOD_GR[i],161,i*30+1,i*30+29,'gkt',true);}
+  for(let a=0;a<360;a+=5){if(a%30)seg(zg,146,a%10?149:151.5,a,'tick');}
+  const eg=el('g',{},s); front.eg=eg;
+  el('circle',{r:206,class:'ring'},eg);
+  for(let m=0;m<=12;m++)seg(eg,176,206,m*30*360/365,'ring');
+  for(let d=5;d<365;d+=5){if(d%30||d>360)seg(eg,176,d%10?179:181,d*360/365,'tick');}
+  for(let m=0;m<12;m++)arcText(defs,eg,EG_GR[m],191,(m*30+1)*360/365,(m*30+29)*360/365,'gkt eg',false);
+  const mp=el('g',{},s); front.moon=mp;
+  el('line',{x1:0,y1:14,x2:0,y2:-144,class:'moon','stroke-width':2.2,'stroke-linecap':'round'},mp);
+  const ball=el('g',{transform:'translate(0,-112)'},mp);
+  el('circle',{r:9.5,fill:'#0a0908',stroke:'var(--verdigris)','stroke-width':1},ball);
+  front.phase=el('path',{fill:'var(--ink)'},ball);
+  const sp=el('g',{},s); front.sun=sp;
+  el('line',{x1:0,y1:18,x2:0,y2:-203,class:'sun','stroke-width':1.6,'stroke-linecap':'round'},sp);
+  el('circle',{cx:0,cy:-128,r:6.5,class:'sun'},sp);
+  for(let k=0;k<8;k++){const [x0,y0]=P(9,k*45),[x1,y1]=P(12.5,k*45);el('line',{x1:f(x0),y1:f(y0-128),x2:f(x1),y2:f(y1-128),class:'sun','stroke-width':1.2},sp);}
+  el('circle',{r:7,class:'hub'},s);
+}
+function phasePath(r,E){
+  E=mod(E,360); const wan=E>180, e=wan?360-E:E, rx=Math.abs(r*cos(e)).toFixed(2);
+  const d=`M0,${-r} A${r},${r} 0 0 1 0,${r} A${rx},${r} 0 0 ${e<90?0:1} 0,${-r}Z`;
+  return {d,flip:wan};
+}
+
+/* ── 搖柄 ── */
+const crank={};
+function buildCrank(){
+  const s=$('#crank');
+  el('circle',{r:46,class:'plate'},s);
+  for(let k=0;k<48;k++)seg(s,42,46,k*7.5,'tick');
+  const g=el('g',{},s); crank.g=g;
+  el('line',{x1:0,y1:0,x2:0,y2:-30,stroke:'var(--bronze)','stroke-width':5,'stroke-linecap':'round'},g);
+  el('circle',{cx:0,cy:-30,r:8,fill:'var(--bronze)'},g);
+  el('circle',{r:6,class:'hub'},s);
+}
+
+/* ── 背面盤 ── */
+const back={};
+function spiral(svg,cx,cy,turns,cells,rin,rout){
+  const w=(rout-rin)/(turns+1), cpt=cells/turns, rb=th=>rin+w*th/360;
+  const g=el('g',{transform:`translate(${cx},${cy})`},svg);
+  let d=''; for(let th=0;th<=360*(turns+1);th+=3){const [x,y]=P(rb(th),th);d+=(th?'L':'M')+f(x)+','+f(y);}
+  el('path',{d,class:'spiral'},g);
+  for(let k=0;k<=cells;k++){const th=k*360/cpt;const [x0,y0]=P(rb(th),th),[x1,y1]=P(rb(th+360),th);el('line',{x1:f(x0),y1:f(y0),x2:f(x1),y2:f(y1),class:'cell'},g);}
+  const hl=el('path',{class:'cellhl'},g);
+  const marks=el('g',{},g);
+  const ptr=el('g',{},g);
+  el('line',{x1:0,y1:0,x2:0,y2:-(rout+2),stroke:'var(--ink)','stroke-width':1.1},ptr);
+  const pin=el('circle',{cx:0,r:3,fill:'var(--ink)'},ptr);
+  const cellPath=k=>{const a=k*360/cpt,b=(k+1)*360/cpt;const p=[P(rb(a),a),P(rb(a+360),a),P(rb(b+360),b),P(rb(b),b)];return 'M'+p.map(q=>f(q[0])+','+f(q[1])).join('L')+'Z';};
+  return {g,w,cpt,rb,hl,marks,ptr,pin,cellPath,cells};
+}
+function subdial(svg,cx,cy,r,n,labels){
+  const g=el('g',{transform:`translate(${cx},${cy})`},svg);
+  el('circle',{r,class:'plate'},g);
+  for(let k=0;k<n;k++){seg(g,0,r,k*360/n,'ring');if(labels){const [x,y]=P(r*0.62,(k+0.5)*360/n);const t=el('text',{x:f(x),y:f(y+2.6),class:'sublab','text-anchor':'middle'},g);t.textContent=labels[k];}}
+  const ptr=el('line',{x1:0,y1:0,x2:0,y2:-(r-2),stroke:'var(--bronze)','stroke-width':1.4,'stroke-linecap':'round'},g);
+  el('circle',{r:1.8,fill:'var(--bronze)'},g);
+  return ptr;
+}
+function buildBack(){
+  const s=$('#back');
+  back.met=spiral(s,132,135,5,235,54,128);
+  back.sar=spiral(s,388,135,4,223,54,128);
+  back.call=subdial(s,132-25,135,19,4,null);
+  back.games=subdial(s,132+25,135,19,4,['Δ','Γ','Β','Α']);   // 此針逆時針走
+  back.exel=subdial(s,388,135,24,3,['—','Η','ΙϚ']);
+  const sp=back.sar;
+  for(let k=0;k<223;k++){
+    const e=M.eclipseOfCell(k), a=(k+0.5)*360/sp.cpt;
+    if(e.solar){const [x,y]=P(sp.rb(a)+sp.w*0.72,a);el('circle',{cx:f(x),cy:f(y),r:1.7,class:'ecl-s'},sp.marks);}
+    if(e.lunar){const [x,y]=P(sp.rb(a)+sp.w*0.28,a);el('circle',{cx:f(x),cy:f(y),r:1.7,class:'ecl-l'},sp.marks);}
+  }
+}
+
+/* ── 式盤 ── */
+const shi={glyphs:[],disp:null};
+const EARTH_BR=[[0,156],[-90,156],[-156,90],[-156,0],[-156,-90],[-90,-156],[0,-156],[90,-156],[156,-90],[156,0],[156,90],[90,156]];
+function glyph(g,ch,x,y,cls,tip){const t=el('text',{x:f(x),y:f(y),dy:'.36em','text-anchor':'middle',class:cls},g);t.textContent=ch;if(tip)el('title',{},t).textContent=tip;return t;}
+function buildShi(){
+  const s=$('#shi');
+  el('rect',{x:-200,y:-200,width:400,height:400,class:'earth'},s);
+  el('rect',{x:-168,y:-168,width:336,height:336,class:'zline'},s);
+  el('rect',{x:-144,y:-144,width:288,height:288,class:'zline'},s);
+  for(const [sx,sy] of [[1,1],[1,-1],[-1,1],[-1,-1]])el('line',{x1:sx*89,y1:sy*89,x2:sx*200,y2:sy*200,class:'zline'},s);
+  shi.hlHour=el('rect',{width:26,height:26,rx:2,class:'hl-hour'},s);
+  shi.hlGang=el('circle',{r:14.5,class:'hl-gang'},s);
+  const lg=(k,x,y)=>glyph(s,LODGES[k],x,y,'g-lodge',LODGES[k]+' '+LODGE_PY[k]);
+  for(let i=0;i<7;i++){
+    const o=(i-3)*46;
+    lg(i,-184,o); lg(7+i,o,184); lg(14+i,184,-o); lg(21+i,-o,-184);
+  }
+  EARTH_BR.forEach(([x,y],i)=>glyph(s,BR[i],x,y,'g-branch',BR[i]+' '+BR_PY[i]));
+  [['甲',-134,45],['乙',-134,-45],['丙',-45,-134],['丁',45,-134],['庚',134,-45],['辛',134,45],['壬',45,134],['癸',-45,134]].forEach(([c,x,y])=>glyph(s,c,x,y,'g-stem',c+' '+ST_PY[STEMS.indexOf(c)]));
+  const h=el('g',{id:'heaven',tabindex:0,role:'slider','aria-label':'天盤，左右鍵各走一個時辰'},s); shi.h=h;
+  el('circle',{r:122,class:'heaven'},h);
+  el('circle',{r:102,class:'zline'},h); el('circle',{r:80,class:'zline'},h);
+  shi.hlMonth=el('path',{class:'hl-month'},h);
+  for(let i=0;i<12;i++)seg(h,80,102,i*30+15,'zline',Pb);
+  const add=(ch,r,a,cls,tip)=>{const [x,y]=Pb(r,a);shi.glyphs.push({t:glyph(h,ch,x,y,cls,tip),x,y});};
+  LODGES.forEach((c,k)=>add(c,112,-(k-10)*360/28,'h-lodge',c+' '+LODGE_PY[k]));
+  for(let i=0;i<12;i++){const tip=`${MNUM[mod(11-i,12)]}月將 ${JIANG[i]} ${JIANG_PY[i]}（${BR[i]} ${BR_PY[i]}）`;add(MNUM[mod(11-i,12)],91,i*30,'h-month',tip);add(BR[i],70,i*30,'h-aid',tip);}
+  // 北斗：玉衡在樞軸，杓指辰（八月將），魁向戌
+  const u=Pb(1,120), v=[-u[1],u[0]], st=(a,b)=>[a*u[0]+b*v[0],a*u[1]+b*v[1]];
+  const stars=[st(-41,-11),st(-45,4),st(-29,9),st(-17,-2),st(0,0),st(19,4),st(38,-3)];
+  el('path',{d:'M'+stars.map(p=>f(p[0])+','+f(p[1])).join('L')+`M${f(stars[3][0])},${f(stars[3][1])}L${f(stars[0][0])},${f(stars[0][1])}`,class:'dipper'},h);
+  stars.forEach(p=>el('circle',{cx:f(p[0]),cy:f(p[1]),r:2.6,class:'star'},h));
+  const tip=Pb(61,120), s7=stars[6];
+  el('line',{x1:f(s7[0]),y1:f(s7[1]),x2:f(tip[0]),y2:f(tip[1]),class:'shao'},h);
+  const t0=Pb(122,120.6),t1=Pb(107,118.4),t2=Pb(107,122.8);
+  el('path',{d:`M${f(t0[0])},${f(t0[1])}L${f(t1[0])},${f(t1[1])}L${f(t2[0])},${f(t2[1])}Z`,class:'shao-tip'},h);
+  add('魁',52,300,'h-aid'); add('杓',52,134,'h-aid');
+  shi.ghost=el('g',{},s); el('circle',{cx:0,cy:122,r:4,class:'ghost'},shi.ghost);
+}
+
+/* ── 輪系 ── */
+const trains=[];
+function buildTrain(id,K,root,nodes,unit){
+  const svg=$('#'+id), list=[];
+  nodes.forEach((n,i)=>{
+    if(i===0){n.x=root[0];n.y=root[1];}
+    else{const p=nodes[n.from],d=K*(n.mesh[0]+n.mesh[1]),a=(n.dir||0)*Math.PI/180;n.x=p.x+d*Math.cos(a);n.y=p.y+d*Math.sin(a);}
+  });
+  const gl=el('g',{},svg), tl=el('g',{},svg);
+  nodes.forEach(n=>{
+    const gs=n.gears.slice().sort((a,b)=>b[1]-a[1]);
+    const groups=[];
+    gs.forEach((ge,gi)=>{
+      const r=K*ge[1], g=(n.split&&gi===1)?el('g',{},gl):(groups[0]||el('g',{},gl));
+      if(!groups.includes(g))groups.push(g);
+      if(ge[2]==='wheel'){el('circle',{r:f(r),fill:'transparent','pointer-events':'all'},g);el('circle',{r:f(r),class:'wheel-rim'},g);for(let q=0;q<12;q++){const [x,y]=P(r,q*30);el('line',{x1:0,y1:0,x2:f(x),y2:f(y),class:'wheel-spoke'},g);}return;}
+      el('circle',{r:f(r),class:'gear-body'},g);
+      const c=Math.PI*r/ge[1];
+      el('circle',{r:f(r),class:'gear-teeth','stroke-dasharray':`${c.toFixed(3)} ${c.toFixed(3)}`,'stroke-width':Math.min(2.4,Math.max(1.2,r*0.18)).toFixed(2)},g);
+      el('line',{x1:0,y1:0,x2:0,y2:f(-(r-1.5)),class:'gear-mark'},g);
+    });
+    el('circle',{r:1.8,class:'gear-hub'},groups[0]);
+    list.push({n,groups});
+    const t=el('text',{x:f(n.x+(n.idDx||0)),y:f(n.y+3+(n.idDy||0)),class:'gear-id','text-anchor':'middle'},tl);t.textContent=n.id;
+    if(n.out){const rmax=K*gs[0][1];const t2=el('text',{x:f(n.x+(n.outDx||0)),y:f(n.y+(n.outDy!==undefined?n.outDy:rmax+11)),class:'gear-out','text-anchor':n.outAnchor||'middle'},tl);const lab=typeof n.out==='string'?{zh:n.out,en:n.out}:n.out;t2.textContent=lab.zh;SVGT.push({el:t2,zh:lab.zh,en:lab.en});}
+  });
+  trains.push({list,unit});return list;
+}
+function buildTrains(){
+  const Z=TEETH, R=RATE;
+  buildTrain('tr-moon',0.34,[84,86],[
+    {id:'b',gears:[['b1',Z.b1],['b2',Z.b2]],rate:1,out:{zh:'b 軸：一年一圈（a1 搖柄 48 齒帶 b1）',en:'arbor b: one turn a year (crank gear a1, 48 teeth, drives b1)'},outDy:86,outDx:-78,outAnchor:'start'},
+    {id:'c',from:0,mesh:[Z.b2,Z.c1],gears:[['c2',Z.c2],['c1',Z.c1]],rate:-Z.b2/Z.c1},
+    {id:'d',from:1,mesh:[Z.c2,Z.d1],gears:[['d2',Z.d2],['d1',Z.d1]],rate:(Z.b2/Z.c1)*(Z.c2/Z.d1)},
+    {id:'e',from:2,mesh:[Z.d2,Z.e2],gears:[['e5',Z.e5],['e2',Z.e2]],rate:-R.moon},
+    {id:'k',from:3,mesh:[Z.e5,Z.k1],gears:[['k1',Z.k1],['k2',Z.k2]],rate:R.moon,split:true,wob:1,out:{zh:'銷槽',en:'pin & slot'},outDy:-22},
+    {id:'e',from:4,mesh:[Z.k2,Z.e6],gears:[['e6',Z.e6],['e1',Z.e1]],rate:-R.moon,wob:-1},
+    {id:'b3',from:5,mesh:[Z.e1,Z.b3],gears:[['b3',Z.b3]],rate:R.moon,wob:1,out:{zh:'月針',en:'Moon pointer'},outDy:24}
+  ],'year');
+  buildTrain('tr-cal',0.5,[40,92],[
+    {id:'b',gears:[['b2',Z.b2]],rate:1},
+    {id:'l',from:0,mesh:[Z.b2,Z.l1],gears:[['l2',Z.l2],['l1',Z.l1]],rate:-R.l},
+    {id:'m',from:1,mesh:[Z.l2,Z.m1],gears:[['m1',Z.m1],['m2',Z.m2]],rate:R.m},
+    {id:'n',from:2,mesh:[Z.m2,Z.n1],gears:[['n2',Z.n2],['n1',Z.n1],['n3',Z.n3]],rate:-R.met,out:'Metonic',outDy:-34,outDx:-6},
+    {id:'o',from:3,mesh:[Z.n2,Z.o1],dir:-42,gears:[['o1',Z.o1]],rate:R.games,out:{zh:'賽會',en:'Games'},outDy:-34},
+    {id:'p',from:3,mesh:[Z.n3,Z.p1],dir:58,gears:[['p1',Z.p1],['p2',Z.p2]],rate:R.p},
+    {id:'q',from:5,mesh:[Z.p2,Z.q1],dir:10,gears:[['q1',Z.q1]],rate:-R.call,out:'Callippic',outDy:42}
+  ],'year');
+  buildTrain('tr-ecl',0.34,[36,88],[
+    {id:'m',gears:[['m1',Z.m1],['m3',Z.m3]],rate:R.m},
+    {id:'e3',from:0,mesh:[Z.m3,Z.e3],gears:[['e3',Z.e3],['e4',Z.e4]],rate:-R.e3},
+    {id:'f',from:1,mesh:[Z.e4,Z.f1],gears:[['f1',Z.f1],['f2',Z.f2]],rate:R.f},
+    {id:'g',from:2,mesh:[Z.f2,Z.g1],gears:[['g1',Z.g1],['g2',Z.g2]],rate:-R.saros,out:'Saros',outDy:-26},
+    {id:'h',from:3,mesh:[Z.g2,Z.h1],gears:[['h1',Z.h1],['h2',Z.h2]],rate:R.h},
+    {id:'i',from:4,mesh:[Z.h2,Z.i1],gears:[['i1',Z.i1]],rate:-R.exel,out:'Exeligmos',outDy:34}
+  ],'year');
+  buildTrain('tr-biruni',0.88,[40,72],[
+    {id:'40',gears:[['',40]],rate:-(1/7)*(10/40),out:{zh:'月在黃道',en:'Moon in zodiac'},outDy:52},
+    {id:'7・10',from:0,mesh:[40,10],gears:[['',10],['',7]],rate:1/7,out:{zh:'驅動',en:'drive'},outDy:-16},
+    {id:'59・19',from:1,mesh:[7,59],gears:[['',59],['',19]],rate:-1/59,out:{zh:'月相',en:'phase'},outDy:66},
+    {id:'59・24',from:2,mesh:[19,59],gears:[['',59],['',24]],rate:(1/59)*(19/59),out:'',outDy:66},
+    {id:'48',from:3,mesh:[24,48],gears:[['',48]],rate:-(1/59)*(19/59)*(24/48),out:{zh:'日在黃道',en:'Sun in zodiac'},outDy:58}
+  ],'day');
+  const odo=buildTrain('tr-odo',0.6,[52,86],[
+    {id:'',gears:[['',78,'wheel'],['',18]],rate:1,out:{zh:'足輪・立輪 18',en:'road wheel with 18-tooth gear'},outDy:60},
+    {id:'',from:0,mesh:[18,54],gears:[['',54],['',3]],rate:-18/54,out:{zh:'下平輪 54・旋風輪 3',en:'lower wheel 54, pinion 3'},outDy:-40},
+    {id:'',from:1,mesh:[3,100],gears:[['',100],['',10]],rate:(18/54)*(3/100),out:{zh:'中平輪 100・小平輪 10：一里擊鼓',en:'middle wheel 100, pinion 10: drum'},outDy:73},
+    {id:'',from:2,mesh:[10,100],gears:[['',100]],rate:-(18/54)*(3/100)*(10/100),out:{zh:'上平輪 100：十里擊鐲',en:'upper wheel 100: bell'},outDy:-67}
+  ],'odo');
+  buildTrain('tr-liu',0.42,[20,48],[
+    {id:'12',idDy:-12,gears:[['',12]],rate:1,out:{zh:'中軸：天球一日一轉',en:'spindle: the sky, one turn a day'},outDy:-36,outDx:-16,outAnchor:'start'},
+    {id:'60・6',from:0,mesh:[12,60],gears:[['',60],['',6]],rate:-12/60},
+    {id:'72・12',from:1,mesh:[6,72],gears:[['',72],['',12]],rate:(12/60)*(6/72)},
+    {id:'73',from:2,mesh:[12,73],gears:[['',73]],rate:-(12/60)*(6/72)*(12/73),out:{zh:'日環：365 轉一周',en:'Sun ring: once in 365 turns'},outDy:4,outDx:38,outAnchor:'start'}
+  ],'day');
+  buildTrain('tr-liu',0.42,[62,160],[
+    {id:'127',gears:[['',127]],rate:1},
+    {id:'73・6',idDy:16,from:0,mesh:[127,73],gears:[['',73],['',6]],rate:-127/73},
+    {id:'15・6',idDy:-14,from:1,mesh:[6,15],gears:[['',15],['',6]],rate:(127/73)*(6/15)},
+    {id:'114',from:2,mesh:[6,114],gears:[['',114]],rate:-(127/73)*(6/15)*(6/114),out:{zh:'月環：27.30 轉一周',en:'Moon ring: once in 27.30 turns'},outDy:62}
+  ],'day');
+  const fw=odo[0].groups[0]; fw.style.cursor='grab'; fw.style.touchAction='none';
+  dragRotate(fw,()=>fw,3,d=>{state.odo=Math.max(0,state.odo+d);state.odoT=state.odo;dirty=true;});
+}
+
+/* ── 讀數（中、英） ── */
+function hm(h){const m=Math.round(h*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+const set=(id,html)=>{const e=$(id);if(e.innerHTML!==html)e.innerHTML=html;};
+const tr=(e,v)=>e.setAttribute('transform',v);
+const gk=s=>`<span class="gk">${s}</span>`;
+const pm=v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}°`;
+const zi=l=>Math.floor(l/30);
+const STR={
+zh:{
+  date:d=>(d.y<=0?`前 ${1-d.y} 年`:`${d.y} 年`)+` ${d.m} 月 ${d.d} 日`,
+  sub:(d,z)=>`${d.greg?'格里曆':'儒略曆'}・${STEMS[z.stem]}${BR[z.branch]}日・${BR[z.H]}時 ${hm(z.hours)}`,
+  eg:e=>e.m<12?`${gk(EG_GR[e.m])} ${e.d} 日`:`歲末餘日第 ${e.d} 日`,
+  sign:l=>`${gk(ZOD_GR[zi(l)])} ${ZOD_ZH[zi(l)]} ${(l%30).toFixed(1)}°`,
+  phases:['朔','望','上弦','下弦','漸盈','漸虧'],
+  phase:(n,age)=>`${n}・朔後 ${age} 日`,
+  met:(a,k)=>`第 ${a.metYear+1} 年・${gk(a.metMonth<12?MET_GR[a.metMonth]:'ΕΜΒΟΛΙΜΟΣ')}${a.metMonth<12?'':'（閏）'}・${k}/235`,
+  games:y=>`第 ${y+1} 年 ${gk(GAMES[y])}`,
+  saros:(k,e)=>`${k}/223・`+(e.solar||e.lunar?[e.solar?gk('Η')+' 日食可能':'',e.lunar?gk('Σ')+' 月食可能':''].filter(Boolean).join('、'):'本月無食'),
+  exel:['食時照刻文',`食時加 8 時（${gk('Η')}）`,`食時加 16 時（${gk('ΙϚ')}）`],
+  jq:(k,lam)=>`${ZQ[k]}後・太陽黃經 ${lam}°`,
+  jiang:m=>`${JIANG[m]}（${BR[m]}）・${MNUM[mod(11-m,12)]}月將`,
+  hour:(H,h0,h1)=>`${BR[H]}時（${h0}–${h1} 時）`,
+  jia:(m,H)=>`${BR[m]}加${BR[H]}`,
+  gang:g=>`天罡臨${BR[g]}，斗杓指${BR[g]}`,
+  err:v=>`${v}（一格 30°）`,
+  gz:z=>`${STEMS[z.stem]}${BR[z.branch]}日・自右至左`,
+  lesson:['第一課','第二課','第三課','第四課'],
+  names:{chongshen:'重審（一下賊上）',yuanshou:'元首（一上剋下）',zhiyi:'知一（比用）'},
+  notes:{fuyin:'天地盤同位，是伏吟，另有專法',fanyin:'天地盤對衝，是返吟，另有專法',none:'四課無剋，需用遙剋、昴星、別責或八專法',shehaiZei:'數課下賊上而比用不能決，需用涉害法',shehaiKe:'數課上剋下而比用不能決，需用涉害法'},
+  chuan(c){return `三傳：初 <b>${BR[c.chu]}</b>　中 <b>${BR[c.zhong]}</b>　末 <b>${BR[c.mo]}</b>　${this.names[c.name]}`;},
+  chuanNote(n){return `三傳：${this.notes[n]}，這裡沒有推。`;}
+},
+en:{
+  date:d=>`${d.d} ${MON_EN[d.m-1]} ${d.y<=0?(1-d.y)+' BCE':d.y+' CE'}`,
+  sub:(d,z)=>`${d.greg?'Gregorian':'Julian'} · day ${STEMS[z.stem]}${BR[z.branch]} ${ST_PY[z.stem]}${BR_PY[z.branch]} · ${BR[z.H]} ${BR_PY[z.H]} hour, ${hm(z.hours)}`,
+  eg:e=>e.m<12?`${gk(EG_GR[e.m])} ${EG_EN[e.m]} ${e.d}`:`Epagomenal day ${e.d}`,
+  sign:l=>`${gk(ZOD_GR[zi(l)])} ${ZOD_EN[zi(l)]} ${(l%30).toFixed(1)}°`,
+  phases:['new moon','full moon','first quarter','last quarter','waxing','waning'],
+  phase:(n,age)=>`${n} · ${age} days after new moon`,
+  met:(a,k)=>`Year ${a.metYear+1} · ${gk(a.metMonth<12?MET_GR[a.metMonth]:'ΕΜΒΟΛΙΜΟΣ')}${a.metMonth<12?'':' (intercalary)'} · cell ${k}/235`,
+  games:y=>`Year ${y+1}: ${gk(GAMES[y])}`,
+  saros:(k,e)=>`Cell ${k}/223 · `+(e.solar||e.lunar?[e.solar?gk('Η')+' solar eclipse possible':'',e.lunar?gk('Σ')+' lunar eclipse possible':''].filter(Boolean).join(', '):'no eclipse this month'),
+  exel:['eclipse hours as inscribed',`add 8 h to eclipse hours (${gk('Η')})`,`add 16 h to eclipse hours (${gk('ΙϚ')})`],
+  jq:(k,lam)=>`after ${ZQ[k]} ${ZQ_PY[k]} · solar longitude ${lam}°`,
+  jiang:m=>`${JIANG[m]} ${JIANG_PY[m]} (${BR[m]} ${BR_PY[m]}) · general of month ${mod(11-m,12)+1}`,
+  hour:(H,h0,h1)=>`${BR[H]} ${BR_PY[H]} hour (${h0}–${h1} h)`,
+  jia:(m,H)=>`${BR[m]} laid on ${BR[H]} (${BR_PY[m]} on ${BR_PY[H]})`,
+  gang:g=>`天罡 Tiāngāng sits over ${BR[g]} ${BR_PY[g]}; the handle points to ${BR[g]}`,
+  err:v=>`${v} (one step is 30°)`,
+  gz:z=>`day ${STEMS[z.stem]}${BR[z.branch]} ${ST_PY[z.stem]}${BR_PY[z.branch]} · read right to left`,
+  lesson:['Lesson 1','Lesson 2','Lesson 3','Lesson 4'],
+  names:{chongshen:'重審 chóngshěn: one lesson where lower conquers upper',yuanshou:'元首 yuánshǒu: one lesson where upper conquers lower',zhiyi:'知一 zhīyī: chosen by 比用 bǐyòng'},
+  notes:{fuyin:'heaven and earth plates coincide (伏吟 fúyín), which has its own method',fanyin:'heaven and earth plates stand opposed (返吟 fǎnyín), which has its own method',none:'no lesson has a conquest, so 遙剋 yáokè, 昴星 mǎoxīng, 別責 biézé or 八專 bāzhuān is needed',shehaiZei:'several lessons have lower conquering upper and 比用 bǐyòng cannot decide, so 涉害 shèhài is needed',shehaiKe:'several lessons have upper conquering lower and 比用 bǐyòng cannot decide, so 涉害 shèhài is needed'},
+  chuan(c){return `Three Transmissions 三傳: first <b>${BR[c.chu]}</b> ${BR_PY[c.chu]}, middle <b>${BR[c.zhong]}</b> ${BR_PY[c.zhong]}, last <b>${BR[c.mo]}</b> ${BR_PY[c.mo]}. ${this.names[c.name]}.`;},
+  chuanNote(n){return `Three Transmissions 三傳: ${this.notes[n]}. Not derived here.`;}
+}};
+
+/* ── 水運渾象（示意） ── */
+const hun={glyphs:[]};
+function buildHun(){
+  const s=$('#hun');
+  el('circle',{r:204,class:'plate'},s);
+  el('circle',{r:174,class:'ring'},s);
+  for(let i=0;i<12;i++){seg(s,174,204,i*30+15,'ring',Pb);const [x,y]=Pb(189,i*30);glyph(s,BR[i],x,y,'hun-br',BR[i]+' '+BR_PY[i]);}
+  const k=el('g',{},s); hun.sky=k;
+  el('circle',{r:172,class:'hun-sky'},k);
+  el('circle',{r:144,class:'ring'},k);
+  LODGES.forEach((c,i)=>{const a=-(i-10)*360/28,[x,y]=Pb(158,a);hun.glyphs.push({t:glyph(k,c,x,y,'h-lodge',c+' '+LODGE_PY[i]),x,y});seg(k,144,172,a+360/56,'tick',Pb);});
+  el('circle',{r:128,class:'hun-sunring'},k); el('circle',{r:110,class:'hun-moonring'},k);
+  const u=Pb(1,120),v=[-u[1],u[0]],st=(a,b)=>[(a*u[0]+b*v[0])*0.85,(a*u[1]+b*v[1])*0.85];
+  const stars=[st(-41,-11),st(-45,4),st(-29,9),st(-17,-2),st(0,0),st(19,4),st(38,-3)];
+  el('path',{d:'M'+stars.map(p=>f(p[0])+','+f(p[1])).join('L')+`M${f(stars[3][0])},${f(stars[3][1])}L${f(stars[0][0])},${f(stars[0][1])}`,class:'dipper'},k);
+  stars.forEach(p=>el('circle',{cx:f(p[0]),cy:f(p[1]),r:2.2,class:'star'},k));
+  const sg=el('g',{},k); hun.sun=sg;
+  el('circle',{cx:0,cy:128,r:6.5,class:'sun'},sg);
+  for(let j=0;j<8;j++){const [x0,y0]=P(9,j*45),[x1,y1]=P(12.5,j*45);el('line',{x1:f(x0),y1:f(y0+128),x2:f(x1),y2:f(y1+128),class:'sun','stroke-width':1.2},sg);}
+  const mg=el('g',{},k); hun.moon=mg;
+  const ball=el('g',{transform:'translate(0,110)'},mg);
+  el('circle',{r:8,fill:'#0a0908',stroke:'var(--verdigris)','stroke-width':1},ball);
+  hun.phase=el('path',{fill:'var(--ink)'},ball);
+}
+const SHUO=29+499/940;                          // 四分曆朔策
+Object.assign(STR.zh,{
+  hlodge:k=>`${LODGES[k]}宿`,
+  hgap:(du,deg)=>`${du} 度（${deg}°）`,
+  hturn:n=>`${n} 轉（29.53 轉一會）`,
+  odo:(li,bu,d,b)=>`已行 ${li} 里 ${bu} 步・鼓 ${d} 聲・鐲 ${b} 聲`});
+Object.assign(STR.en,{
+  hlodge:k=>`lodge ${LODGES[k]} ${LODGE_PY[k]}`,
+  hgap:(du,deg)=>`${du} dù (${deg}°)`,
+  hturn:n=>`${n} turns (they meet every 29.53)`,
+  odo:(li,bu,d,b)=>`${li} lǐ ${bu} bù travelled · drum ${d}, bell ${b}`});
+/* ── 蘇頌：晝夜機輪的報時（600 牙） ── */
+const su={glyphs:[]};
+function buildSu(){
+  const s=$('#su'), g=el('g',{},s); su.ring=g;
+  el('circle',{r:150,class:'plate'},g);
+  const c=Math.PI*150/600;
+  el('circle',{r:150,class:'gear-teeth','stroke-dasharray':`${c.toFixed(3)} ${c.toFixed(3)}`,'stroke-width':2.4},g);
+  for(let q=0;q<100;q++)seg(g,136,146,q*3.6,'su-q');
+  for(let j=0;j<24;j++){
+    seg(g,122,146,j*15,'su-h');
+    if(j%2===0){const [x,y]=P(108,j*15);su.glyphs.push({t:glyph(g,BR[j/2],x,y,'hun-br',BR[j/2]+' '+BR_PY[j/2]),x,y});}
+    else{const [x,y]=P(112,j*15);el('circle',{cx:f(x),cy:f(y),r:2,class:'su-dot'},g);}
+  }
+  el('circle',{r:92,class:'ring'},g);
+  el('path',{d:'M0,-134 L-7,-157 L7,-157Z',class:'shao-tip'},s);
+  su.door=el('rect',{x:-13,y:-66,width:26,height:38,rx:2,class:'su-door'},s);
+  su.bells=[['鈴',-44],['鼓',0],['鐘',44]].map(([ch,x])=>{const b=el('circle',{cx:x,cy:24,r:15,class:'su-bell'},s);glyph(s,ch,x,24,'su-bellt');return b;});
+}
+Object.assign(STR.zh,{
+  suTooth:n=>`第 ${n} 牙（共 600）`,
+  suJack:(k,i)=>k==='chu'?`${BR[i]}初・紅衣`:k==='zheng'?`${BR[i]}正・紫衣`:`第 ${i} 刻・綠衣`,
+  suSound:(k,n)=>`${{chu:'搖鈴（左）',zheng:'撞鐘（右）',ke:'擊鼓（中）'}[k]}・${n} 牙後下一響`});
+Object.assign(STR.en,{
+  suTooth:n=>`tooth ${n} of 600`,
+  suJack:(k,i)=>k==='chu'?`start of ${BR[i]} ${BR_PY[i]} · figure in red`:k==='zheng'?`middle of ${BR[i]} ${BR_PY[i]} · figure in purple`:`quarter ${i} · figure in green`,
+  suSound:(k,n)=>`${{chu:'small bell (left)',zheng:'large bell (right)',ke:'drum (centre)'}[k]} · next sound in ${n} teeth`});
+function renderSu(d){
+  const S=STR[lang], tooth=d.frac*600+1e-7, q=Math.floor(tooth/6), j=Math.floor(tooth/25);
+  let kind,idx;
+  if(j*25>=q*6){if(j%2){kind='chu';idx=((j+1)/2)%12;}else{kind='zheng';idx=j/2;}}else{kind='ke';idx=q;}
+  tr(su.ring,`rotate(${f(-d.frac*360)})`);
+  for(const g of su.glyphs)tr(g.t,`rotate(${f(d.frac*360)} ${f(g.x)} ${f(g.y)})`);
+  su.door.setAttribute('fill',{chu:'var(--zhu)',zheng:'#9a78c9',ke:'#5fae6e'}[kind]);
+  su.bells.forEach((b,i)=>b.classList.toggle('on',i==={chu:0,ke:1,zheng:2}[kind]));
+  const next=Math.min((Math.floor(tooth/6)+1)*6,(Math.floor(tooth/25)+1)*25)-tooth;
+  set('#r-sutooth',S.suTooth(Math.floor(tooth)+1));
+  set('#r-sujack',S.suJack(kind,idx));
+  set('#r-susound',S.suSound(kind,Math.max(1,Math.ceil(next-1e-6))));
+}
+
+function renderChina(t,z){
+  const S=STR[lang];
+  const el2=mod((t-M.EPOCH)/SHUO,1)*360, sd=315-z.lam, md=sd-el2, ha=z.sc*30;
+  tr(hun.sky,`rotate(${f(mod(ha,360))})`);
+  for(const g of hun.glyphs)tr(g.t,`rotate(${f(-mod(ha,360))} ${f(g.x)} ${f(g.y)})`);
+  tr(hun.sun,`rotate(${f(mod(sd,360))})`); tr(hun.moon,`rotate(${f(mod(md,360))})`);
+  const hp=phasePath(7.5,el2); hun.phase.setAttribute('d',hp.d); tr(hun.phase,hp.flip?'':'scale(-1,1)');
+  const lod=a=>mod(Math.round(10-a/(360/28)),28);
+  set('#r-hsun',S.hlodge(lod(sd))); set('#r-hmoon',S.hlodge(lod(md)));
+  set('#r-hgap',S.hgap((el2*365.25/360).toFixed(1),el2.toFixed(0)));
+  set('#r-hturn',S.hturn((el2/360*SHUO).toFixed(1)));
+  const o=state.odo+1e-6, li=Math.floor(o/300);
+  set('#r-odo',S.odo(li,Math.floor(o-li*300),li,Math.floor(o/3000)));
+}
+
+function render(dt){
+  const S=STR[lang];
+  const t=state.t, a=M.mech(t), z=M.shi(t), d=M.dateFromJD(t);
+  // 時刻列
+  set('#tb-date',S.date(d)); set('#tb-sub',S.sub(d,z));
+  // 正面
+  tr(front.sun,`rotate(${f(a.sun)})`); tr(front.moon,`rotate(${f(a.moon)})`);
+  tr(front.eg,`rotate(${f(a.sun-a.eg.frac*360/365)})`);
+  const ph=phasePath(9,a.elong); front.phase.setAttribute('d',ph.d); tr(front.phase,ph.flip?'scale(-1,1)':'');
+  tr(crank.g,`rotate(${f(mod((t-M.EPOCH)/M.CRANK_DAYS*360,360))})`);
+  // 背面
+  const sm=back.met, ss=back.sar;
+  const mth=a.metPos*360/sm.cpt, sth=a.sarosPos*360/ss.cpt;
+  tr(sm.ptr,`rotate(${f(mth)})`); sm.pin.setAttribute('cy',f(-(sm.rb(mth)+sm.w/2)));
+  tr(ss.ptr,`rotate(${f(sth)})`); ss.pin.setAttribute('cy',f(-(ss.rb(sth)+ss.w/2)));
+  const mk=Math.floor(a.metPos), sk=Math.floor(a.sarosPos);
+  if(sm.cur!==mk){sm.cur=mk;sm.hl.setAttribute('d',sm.cellPath(mk));}
+  if(ss.cur!==sk){ss.cur=sk;ss.hl.setAttribute('d',ss.cellPath(sk));}
+  const yrs=(a.months-M.MET_LAG)/M.MPY;
+  tr(back.games,`rotate(${f(-mod(yrs/4,1)*360)})`);
+  tr(back.call,`rotate(${f(mod(yrs/76,1)*360)})`);
+  tr(back.exel,`rotate(${f(mod(a.months/669,1)*360)})`);
+  // Antikythera 讀數
+  set('#r-eg',S.eg(a.eg)); set('#r-sun',S.sign(a.sun)); set('#r-moon',S.sign(a.moon));
+  const E=a.elong, pi=E<8||E>352?0:Math.abs(E-180)<8?1:E<180?(Math.abs(E-90)<8?2:4):(Math.abs(E-270)<8?3:5);
+  set('#r-phase',S.phase(S.phases[pi],(E/360*M.SYN).toFixed(1)));
+  set('#r-met',S.met(a,mk+1)); set('#r-games',S.games(a.gamesYear));
+  set('#r-saros',S.saros(sk+1,M.eclipseOfCell(sk))); set('#r-exel',S.exel[a.exel]);
+  set('#r-drift',pm(a.drift));
+  $('#crank').setAttribute('aria-valuetext',S.date(d));
+
+  // 式盤
+  const target=z.s*30;
+  if(shi.disp===null||reduce||!dt)shi.disp=target;
+  else{const dl=mod(target-shi.disp+180,360)-180; shi.disp=Math.abs(dl)<0.2?target:shi.disp+dl*Math.min(1,dt*9); if(shi.disp!==target)dirty=true;}
+  const ang=shi.disp;
+  tr(shi.h,`rotate(${f(ang)})`);
+  for(const g of shi.glyphs)tr(g.t,`rotate(${f(-ang)} ${f(g.x)} ${f(g.y)})`);
+  if(shi.curM!==z.M){shi.curM=z.M;const a0=z.M*30-15,a1=z.M*30+15,p=[Pb(80,a0),Pb(102,a0),Pb(102,a1),Pb(80,a1)].map(q=>f(q[0])+','+f(q[1]));
+    shi.hlMonth.setAttribute('d',`M${p[0]}L${p[1]}A102,102 0 0 1 ${p[2]}L${p[3]}A80,80 0 0 0 ${p[0]}Z`);}
+  const eh=EARTH_BR[z.H], eg=EARTH_BR[z.gang];
+  shi.hlHour.setAttribute('x',eh[0]-13); shi.hlHour.setAttribute('y',eh[1]-13);
+  shi.hlGang.setAttribute('cx',eg[0]); shi.hlGang.setAttribute('cy',eg[1]);
+  tr(shi.ghost,`rotate(${f((4+z.sc)*30)})`);
+  set('#r-jq',S.jq(Math.floor(z.lam/30),z.lam.toFixed(1)));
+  set('#r-jiang',S.jiang(z.M));
+  const h0=mod(z.H*2-1,24);
+  set('#r-hour',S.hour(z.H,h0,mod(h0+2,24)));
+  set('#r-jia',S.jia(z.M,z.H)); set('#r-gang',S.gang(z.gang));
+  set('#r-err',S.err(pm(z.err)));
+  set('#r-gz',S.gz(z));
+  set('#ke-grid',[3,2,1,0].map(i=>{const l=z.L[i];return `<div><small>${S.lesson[i]}</small><b>${BR[l.up]}</b><i>${l.lowStem!==undefined?STEMS[l.lowStem]:BR[l.low]}</i></div>`;}).join(''));
+  set('#r-chuan',z.chuan.note?S.chuanNote(z.chuan.note):S.chuan(z.chuan));
+
+  renderChina(t,z); renderSu(d);
+  // 輪系
+  for(const T of trains){
+    const base=T.unit==='year'?a.y:T.unit==='odo'?state.odo/3:t;
+    for(const {n,groups} of T.list){
+      const turn=mod(base*n.rate,1)*360+(n.wob?n.wob*a.eq:0);
+      if(n.split){tr(groups[0],`translate(${f(n.x)},${f(n.y)}) rotate(${f(mod(base*n.rate,1)*360)})`);tr(groups[1],`translate(${f(n.x+2.4)},${f(n.y)}) rotate(${f(turn)})`);}
+      else tr(groups[0],`translate(${f(n.x)},${f(n.y)}) rotate(${f(turn)})`);
+    }
+  }
+}
+
+/* ── 走時 ── */
+function setSpeed(v){state.speed=v;state.acc=0;$$('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.speed===v)));}
+let last=null;
+function frame(ts){
+  const dt=last===null?0:Math.min(0.1,(ts-last)/1000); last=ts;
+  if(state.speed){
+    if(state.speed<1)state.t+=state.speed*dt;
+    else{state.acc+=state.speed*dt;const n=Math.floor(state.acc);if(n){state.acc-=n;state.t+=n;}}
+    dirty=true;
+  }
+  if(state.odo!==state.odoT){const df=state.odoT-state.odo,st=Math.sign(df)*Math.max(6,Math.abs(df)*2.5)*dt;state.odo=(reduce||Math.abs(st)>=Math.abs(df))?state.odoT:state.odo+st;dirty=true;}
+  if(dirty){dirty=false;render(dt);}
+  requestAnimationFrame(frame);
+}
+function nudge(days){state.t+=days;dirty=true;}
+
+function dragRotate(node,center,perTurn,cb){
+  let prev=null;
+  const ang=e=>{const r=center().getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
+  node.addEventListener('pointerdown',e=>{prev=ang(e);if(!cb)setSpeed(0);try{node.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+  node.addEventListener('pointermove',e=>{if(prev===null)return;const a=ang(e);const dl=mod(a-prev+180,360)-180;prev=a;if(cb)cb(dl/360*perTurn);else nudge(dl/360*perTurn);});
+  const end=()=>{prev=null;};
+  node.addEventListener('pointerup',end);node.addEventListener('pointercancel',end);
+}
+function keys(node,step){node.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){nudge(step);e.preventDefault();}else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){nudge(-step);e.preventDefault();}});}
+
+/* ── 語言切換：中文留在 HTML 裡，英文在這裡，依選擇器順序對應 ── */
+function T(sel,en){const els=$$(sel);if(els.length!==en.length)console.warn('i18n count mismatch',sel,els.length,en.length);I18N.push({els,zh:els.map(e=>e.innerHTML),en});}
+function TA(sel,attr,en){const e=$(sel);if(e)ATTR.push({e,attr,zh:e.getAttribute(attr),en});else console.warn('i18n attr target missing',sel);}
+function applyLang(){
+  const en=lang==='en';
+  document.documentElement.lang=en?'en':'zh-Hant';
+  document.title=en?'The shìpán and the Antikythera mechanism, side by side':'式盤與 Antikythera 並排模擬';
+  for(const g of I18N)g.els.forEach((e,i)=>{const h=en?g.en[i]:g.zh[i];if(h!==undefined&&e.innerHTML!==h)e.innerHTML=h;});
+  for(const s of SVGT)s.el.textContent=en?s.en:s.zh;
+  for(const a of ATTR)a.e.setAttribute(a.attr,en?a.en:a.zh);
+  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+  dirty=true;
+}
+function readLang(){
+  const h=location.hash.replace('#','');
+  if(h==='en'||h==='zh')return h;
+  try{const v=localStorage.getItem('shipan-lang');if(v==='en'||v==='zh')return v;}catch(_){}
+  return 'zh';
+}
+function setLang(l){lang=l;try{localStorage.setItem('shipan-lang',l);}catch(_){}applyLang();}
+function setupI18n(){
+  T('.top .eyebrow',[`Two instruments of the second century BCE, simulated side by side`]);
+  T('.top h1',[`<span class="b">The crank</span> and <em>the heaven plate</em>`]);
+  T('.top .lede',[`On the left is the Antikythera mechanism, on the right a liùrén 六壬 shì board (式盤 shìpán). Both are fed the same moment. One turn of the crank is about 78 days; one step of the heaven plate is one double-hour. Drag either and the other follows to the same instant.`]);
+  T('.timebar .grp>span',[`Run`]);
+  T('.jump .grp>span',[`Step`,`Jump to`]);
+  T('[data-step]',[`−year`,`−month`,`−day`,`−2 h`,`+2 h`,`+day`,`+month`,`+year`]);
+  T('[data-speed]',[`Stop`,`quarter/s`,`2 h/s`,`day/s`,`month/s`,`year/s`]);
+  T('[data-jump]',[`April 205 BCE · the new moon that starts the Saros dial`,`March 165 BCE · the year the Marquis of Rǔyīn was buried`,`Today`]);
+  T('#goto label',[`Year (205 BCE is −204)`,`Month`,`Day`]);
+  T('#goto button',[`Go`]);
+  T('.jump>span',[`At day/s and faster, every day lands on the same hour.`]);
+
+  T('#h-anti',[`Antikythera mechanism <span>Μηχανισμὸς τῶν Ἀντικυθήρων</span>`]);
+  T('#h-shi',[`Liùrén shì board 六壬式盤 <span>after Fùyáng Shuānggǔduī M1</span>`]);
+  T('.inst .how',[
+    `The hand turns a crank on the side. Thirty-odd gears share that one rotation out among the pointers for Sun, Moon, calendar and eclipses.`,
+    `The hand turns the heaven plate until the current monthly general (月將 yuèjiàng) sits over the current double-hour. This is called laying the general on the hour (月將加時 yuèjiàng jiā shí). The general and the day’s stem-branch are not on the board; they come from a calendar.`]);
+  T('.crank-box p',[`Crank: drag to turn<br>one turn ≈ 78 days`]);
+  T('.inst figcaption',[
+    `Front. Inner ring: the zodiac. Outer ring: the 365-day Egyptian calendar, a movable ring that has to be shifted by hand one day every four years. The gold pointer is the Sun, the green pointer the Moon; the small ball on it shows the phase.`,
+    `Back. On the original the two dials sit one above the other. Left: the Metonic spiral, 5 turns and 235 cells, one cell per synodic month, with the Callippic dial (76 years) and the Games dial (4 years) inside it. Right: the Saros spiral, 4 turns and 223 cells; gold dots mark months where a solar eclipse is computed as possible, green dots lunar ones. The Exeligmos dial sits inside it.`,
+    `South is up, north down, east left, west right. Drag the round heaven plate: one clockwise turn is one day. On a keyboard the left and right arrow keys move one double-hour. Hover over a character to see its pinyin.`]);
+  T('.legend span',[
+    `<i style="color:var(--zhu)">■</i> current monthly general and current hour`,
+    `<i style="color:var(--bronze)">▲</i> where the Dipper’s handle points (天罡 Tiāngāng, branch 辰 chén)`,
+    `<i style="color:var(--verdigris)">○</i> where the handle would be without rounding`]);
+  T('.anti .read dt',[`Egyptian calendar`,`Sun`,`Moon`,`Phase`,`Metonic dial`,`Games dial`,`Saros dial`,`Exeligmos dial`,`Moon pointer vs. the mean sky`]);
+  T('.shi .read dt',[`Solar-term segment`,`Monthly general 月將`,`Double-hour 時辰`,`General on hour 加時`,`Dipper handle 斗杓`,`Rounding error`]);
+  T('#ke-h',[`Four Lessons 四課 sìkè`]);
+
+  T('.sec>h2',[`What each hand turns`,`A calendar in tooth ratios`,`Where China put its gears`,`Relatives in the Iranian and Arabic world`,`What this simulation assumes`]);
+  T('.sec>p',[
+    `What the two share: a turning layer of heaven laid over a fixed scale and read by alignment; a use that leans toward choosing times and reading omens; a date around the second century BCE. What they do not share is in the table.`,
+    `So in mechanism the nearest relative of the shì board is the astrolabe. Setting the Sun’s place on the ecliptic against the hour line is the same step as laying the general on the hour; the difference is that the board rounds both month and hour to twelve positions. The small green ring on the rim above shows where the handle would sit without rounding, and the two never differ by more than one step. The Antikythera mechanism does the other half of the work: it fixes the conversions between day, month and year in tooth counts.`,
+    `The three trains below turn with the clock above. They are drawn in plan and to scale by tooth count, with gears on the same arbor stacked. Arbor b makes one turn a year. They are easiest to follow at 2 h/s, or while you drag the crank.`,
+    `The shì board really has no mechanism: one disc, one pivot and a hand. But China at the time did have gears; bronze and iron gears and ratchets from the Warring States to the Han have been excavated. Later they went into three jobs: counting (the lǐ-recording drum carriage), keeping a direction (the south-pointing carriage) and turning the sky (the water-driven celestial globe). The astronomical line did not use a hand crank. It used water: a clepsydra turned the globe by itself at the true rate.`,
+    `More important, both sides were working with the same numbers. The quarter-remainder calendars (四分曆 sìfēn lì) take 19 years with 7 intercalary months as one zhāng 章 and 76 years as one bù 蔀 (the <i>Huáinánzǐ</i> calls it a jì 紀); these are the Metonic and Callippic cycles. Their rule that the Sun moves 1 dù a day and the Moon 13 7/19 dù gives 254/19, exactly the ratio of the Antikythera lunar train. The Greeks cut that ratio into tooth counts. In the early Han it stayed in counting rods and calendars, and only later was it built into a machine, on the celestial globe.`,
+    `They exist, and they are indeed later. Geared calendars run from the Byzantine sundial-calendar (5th–6th century) to al-Bīrūnī (c. 1000) to the Isfahan astrolabe (1221–2); divination boards include the zāʾirja and the geomantic instrument. The Isfahan piece is the most interesting, because it puts both principles into one object.`]);
+  T('.cmp thead th',[``,`Antikythera mechanism`,`Liùrén shì board`]);
+  T('.cmp tbody th',[`Date`,`What the hand does`,`Moving parts`,`Motion modelled`,`Grain of time`,`Where the period relations live`,`How it is read`,`Divinatory output`]);
+  T('.cmp tbody td',[
+    `Epoch inferred as 205 BCE; shipwreck c. 70–50 BCE`,`Fùyáng Shuānggǔduī tomb M1, buried 165 BCE`,
+    `Turns a crank, about 78 days a turn`,`Turns the heaven plate, one double-hour a step`,
+    `Thirty-odd gears and a dozen or so pointers`,`One disc`,
+    `Sun and Moon along the zodiac; the cycles of lunation and eclipse`,`The daily rotation of the sky, read off as the direction of the Dipper’s handle`,
+    `Days to decades. There is no hour of the day; hours appear only as text in the eclipse glyphs`,`The double-hour. The month is only a twelve-position setting`,
+    `In the tooth ratios: 19 years = 235 synodic months = 254 sidereal months; 223 synodic months to a Saros`,`Off the board: a calendar supplies the general and the day’s stem-branch, memorised rules supply the Four Lessons and Three Transmissions`,
+    `Pointer against scale`,`Which heaven-plate spirit sits over which earth-plate branch`,
+    `Which months may bring an eclipse and at what hour (the back-plate inscriptions add wind direction and colour); a star calendar, the parapegma; the years of the games`,`The direction the Dipper’s handle points; the Four Lessons and Three Transmissions`]);
+
+  T('.train h3',[`Moon`,`Calendar and games`,`Eclipses`]);
+  T('.train>.fx',[
+    `64/38 × 48/24 × 127/32 = <b>254/19</b> turns a year: 254 sidereal months in 19 years. A pin on k1 rides in a slot on k2 and the two gears turn on offset axes, so the Moon pointer runs now fast, now slow, by about 6°.`,
+    `64/38 × 53/96 × 15/53 = <b>5/19</b>: the Metonic pointer makes 5 turns, 235 cells, in 19 years. Then × 57/60 = <b>1/4</b> (Games); × 15/60 × 12/60 = <b>1/76</b> (Callippic).`,
+    `64/38 × 53/96 × 27/223 × 188/53 × 30/54 = <b>940/4237</b>: the Saros pointer makes 4 turns in 223 synodic months. Then × 20/60 × 15/60: the Exeligmos dial turns once in 54 years. The large gear e3 turns once in about 8.88 years and carries the pin-and-slot pair round with the Moon’s perigee.`]);
+
+  T('#sec-islam .card .kin',[`Close to Antikythera: geared calendar`,`Close to Antikythera: the link between`,`Close to the shì board: heaven over earth`,`Both in one`,`Close to the shì board: disc plus rules`,`Close to the shì board: divination device`,`Earlier Iran: texts only`]);
+  T('#sec-islam .card h3',[`Al-Bīrūnī’s “Box of the Moon”, Ḥuqq al-qamar`,`Byzantine sundial-calendar`,`The astrolabe, asṭurlāb`,`The geared astrolabe from Isfahan`,`Zāʾirja <span lang="ar" dir="rtl">زايرجة</span>`,`A Mosul craftsman’s geomantic instrument`,`Khosrow II’s throne, Taxt-i Tāqdīs`]);
+  T('#sec-islam .card .when',[`c. 1000 · Khwarazm / Ghazna`,`400–600 · Science Museum, London`,`Theory already Hellenistic · made in quantity in the Islamic world from the 8th century`,`618 AH / 1221–2 · made by Muḥammad ibn Abī Bakr · History of Science Museum, Oxford, inv. 48213`,`12th century onward · Maghrib`,`639 AH / 1241–2 · made by Muḥammad ibn Khutlukh al-Mawṣilī · British Museum`,`Early 7th century · Sasanian`]);
+  T('#sec-islam .card p:not(.when)',[
+    `Described in his book on making astrolabes. Eight gears show the Moon’s phase and age and the places of Sun and Moon in the zodiac. The train is of the same type as the Byzantine sundial-calendar in the Science Museum, London, a descendant of the Antikythera tradition. It is far coarser: 0.03 day out in each lunation and 1.2 days out in each year, and he says himself that the results are approximate.`,
+    `7 → 59: the phase disc turns once in 59 days and carries two moons, so <b>29.5</b> days a lunation<br>19 → 59, 24 → 48: the Sun, once in <b>366.4</b> days<br>10 → 40: the Moon, once in <b>28</b> days`,
+    `Turns with the clock above. The drive arbor turns once a week. The book gives four designs; the one drawn here is the set recorded by Price (1959): 40–10 + 7–59 + 19–59 + 24–48. The drawing in the manuscript is inaccurate; counted off the drawing, the teeth come to 7, 10, 20, 23, 40, 48, 59, 58. Needham, Wang and Price (p. 77) print 40—10+7—59+24—48, without the pair 19—59.`,
+    `A portable sundial with a geared calendar behind it; sixteen place-names are engraved on the sundial plate. Four parts survive: the sundial plate, the suspension arm, the Moon disc with its gear, and an arbor with a ratchet and two gears. It is the second-oldest geared calendar known, and the surviving link between the Antikythera mechanism and al-Bīrūnī.`,
+    `A pierced star-net (ʿankabūt, Latin rete) turns over a plate engraved with horizon coordinates. Set the Sun’s place on the ecliptic for the day against the hour line and the whole sky is oriented. This is the same step as laying the general on the hour, except that the scale is continuous and the stars are real stars.`,
+    `The front is an astrolabe. The back has three windows: the Moon’s phase, the Moon’s age, and the relative places of Sun and Moon in the zodiac. The train inside is driven by an axle that turns with the star-net, so turning the “heaven plate” drives the “calendar train” directly. It is the oldest complete geared mechanism to survive.`,
+    `Concentric circles are filled with letters and numbers, and rules lead from the letters of the question to the letters of the answer. Ibn Khaldūn’s <i>Muqaddimah</i> files it under the science of letters, and the <i>Zāʾirja of the World</i> attributed to al-Sabtī gives the fullest account. As a disc plus a set of rules that yields a verdict, it resembles liùrén more closely than any geared device does.`,
+    `A brass plate with rows of small dials, turned to produce the dot figures of geomancy (ʿilm al-raml), which are then interpreted. It works from a random cast and models nothing in the sky; it meets the shì board only in divining with turning dials.`,
+    `Firdawsī says the throne was adorned with the seven climes, the seven planets and the twelve signs of the zodiac, and later writers call it an astronomical throne. Nothing survives, and whether any part of it moved cannot be established.`]);
+
+  T('.notes h3',[`Antikythera`,`The shì board`,`China’s gears`,`Sources`]);
+  T('.notes li',[
+    `<b>Tooth counts</b> follow the reconstructions of Freeth et al. (2006, 2008). Gear b1 is given 224 teeth (223 in some counts). Gears n2, n3, o1, p1, p2 and q1 do not survive and are inferred.`,
+    `<b>Epoch</b>: cell 1 of the Saros dial is the lunation that begins with the new moon of 28–29 April 205 BCE. The Metonic and Games dials start four months later, at the new moon of 23 August 205 BCE (Carman and Evans 2014; Iversen 2017; Jones 2020). Other proposals exist, including 178 BCE.`,
+    `The Sun pointer shows the mean Sun. The Moon pointer includes the pin-and-slot anomaly, with an amplitude of about 6.3°. <b>The planets are not modelled</b>: the planetary gearing of Freeth et al. (2021) is a conjectural reconstruction.`,
+    `The dots on the Saros dial are months in which an eclipse is possible, computed from 223 synodic months = 242 draconic months. <b>They are not the glyphs in the 51 inscribed cells</b> of the original, which record 38 lunar and 27 solar eclipses.`,
+    `Intercalary months on the Metonic dial are spread evenly; where the original placed them is not settled. Month names are those of the Corinthian-family calendar on the dial.`,
+    `The zero directions of the dials and the starting points of the spirals are schematic. Whether the calendar ring had 365 or 354 holes has been disputed in recent years; here it is the 365-day Egyptian calendar.`,
+    `“Moon pointer vs. the mean sky” assumes the crank has been turned from the epoch to the present with no recalibration on the way.`,
+    `<b>Layout</b> follows the report on the liùrén board from Fùyáng Shuānggǔduī M1. Heaven plate: the Dipper, the months 正 to 十二, the twenty-eight lodges. Earth plate: stems, branches, the twenty-eight lodges, and two squares drawn in vermilion. Characters are given in their standard forms (the original writes 方 for 房, 長 for 張, 羽 for 翼).`,
+    `The small branch characters inside the heaven plate are my own reading aid; the original has only the month numbers. The Dipper’s shape is schematic. Its handle points to the general of the eighth month (辰 chén), as in the report.`,
+    `<b>The monthly general</b> changes when the Sun’s true longitude passes a mid-month solar term (中氣 zhōngqì). Han calendars used mean solar terms, so near a boundary the result can be a day or two off. The generals carry their later standard names; 徵明 Zhēngmíng was later written 登明 Dēngmíng to avoid a Song imperial taboo.`,
+    `<b>The day’s stem-branch</b> changes at the start of the 子 zǐ hour (23:00).`,
+    `<b>The Four Lessons</b> follow the transmitted liùrén method. For the first Transmission only two of the nine methods are implemented, 賊剋 zéikè and 比用 bǐyòng. The others (涉害 shèhài, 遙剋 yáokè, 昴星 mǎoxīng, 別責 biézé, 八專 bāzhuān, 伏吟 fúyín, 返吟 fǎnyín) are not, and the page says so when one of them is needed. This mature system is later than the early Han and should not be read back as the way this object was used.`,
+    `The green ring uses the Sun’s ecliptic longitude in place of right ascension and ignores the obliquity and the equation of time; the error is within two or three degrees.`,
+    `Positions of Sun and Moon use Meeus’s mean elements, with no correction for ΔT or local time.`,
+    `<b>The globe model</b> uses only three numbers from the texts: the sky turns once a day, the Sun moves 1 dù, the Moon 13 7/19 dù. The Sun’s place is taken from its longitude on the day; the Moon is carried forward from the epoch new moon by the lunation of 29 499/940 days. Lodges are evenly spaced as on the shì board, not at their measured widths. Tooth counts for the Tang and Song instruments are unrecorded or were not found, so the figure shows rings and beads, not gears.`,
+    `<b>The quotation from the Old Book of Tang</b> agrees in content with the English translation in Needham, Wang and Price (p. 77), checked as far as “the Moon 13 7/19 dù”; what follows is on a page missing from my scan, and the Chinese wording has still not been checked against the original. <b>The tooth counts of the drum carriage</b> (History of Song, Treatise on Carriages and Dress) were not checked against the original text; check them before citing. They do agree with “a hundred turns to the lǐ, a thousand to ten lǐ”.`,
+    `The drum carriage is drawn as flat meshing gears, to scale by tooth count and not by the dimensions of the original. The entry on excavated gears follows Chinese press reports.`,
+    `<b>The Sū Sòng section</b> follows the English translation of chapter 3 of the <i>Xīn yíxiàng fǎyào</i> in Needham, Wang and Price: the size and scoops of the great wheel, the 600 teeth, the colours of the figures with their bell, drum and large bell, the diameters of the two wheels and the numbers of figures. The hundred quarters are taken as equal divisions of the whole day counted from midnight, as in that book’s note. My scan has only the odd-numbered pages; the wheels of the upright shaft and the source for the 487-tooth wheel are on the missing ones. The name 撥牙機輪 has not been checked against the original.`,
+    `<b>Liú Xiānzhōu’s trains</b> take their tooth counts from Needham, Wang and Price, p. 77 and fig. 37. Each wheel is drawn turning at its rate relative to the celestial sphere, with one turn of the sphere a day as input; how the original drawing stacks the trains on the sphere with concentric shafts is not shown.`,
+    `Freeth et al., <i>Nature</i> 444 (2006); Freeth, Jones, Steele and Bitsakis, <i>Nature</i> 454 (2008).`,
+    `Carman &amp; Evans, <i>Archive for History of Exact Sciences</i> 68 (2014).`,
+    `<a href="https://ascsa.edu.gr/publications/hesperia/article/86/1/129-203">Iversen, <i>Hesperia</i> 86 (2017)</a>; <a href="https://dlib.nyu.edu/awdl/isaw/isaw-papers/17">Jones, <i>ISAW Papers</i> 17 (2020)</a>.`,
+    `Yán Dūnjié 嚴敦傑, “關於西漢初期的式盤和占盤”, and Yīn Dífēi 殷滌非, “西漢汝陰侯墓出土的占盤和天文儀器”, <i>Kǎogǔ</i> 考古 1978.5; Yán Dūnjié, “式盤綜述”, <i>Kǎogǔ xuébào</i> 考古學報 1985.4.`,
+    `<a href="http://kaogu.cn/cn/kaoguyuandi/kaogubaike/2013/1025/34286.html">Kaogu.cn, “汝陰侯漢墓式盤占盤”</a>.`,
+    `<a href="https://resolve.cambridge.org/core/journals/early-china/article/notion-of-shi-and-some-related-terms-in-qinhan-calendrical-astrology/9902CD3C342AB764ACA286971C80B09C">Kalinowski, “The Notion of <i>Shi</i> 式”, <i>Early China</i></a>.`,
+    `Price, “On the Origin of Clockwork, Perpetual Motion Devices, and the Compass” (1959); Hill, “Al-Bīrūnī’s Mechanical Calendar”, and Field &amp; Wright, “Gears from the Byzantines”, <i>Annals of Science</i> 42 (1985).`,
+    `<a href="https://hsm.ox.ac.uk/node/345791">History of Science Museum, Oxford, inv. 48213</a>; <a href="https://islamicworld.britishmuseum.org/collection/RRM10451">British Museum, geomantic instrument</a>; <a href="https://collection.sciencemuseumgroup.org.uk/objects/co1082/byzantine-portable-universal-altitude-sundial-with-geared-calendrical-device-sundial-perpetual-calendar">Science Museum, Byzantine sundial-calendar</a>.`,
+    `Old Book of Tang 舊唐書, Treatise on Astronomy I; History of Song 宋史, Treatise on Carriages and Dress I; Sū Sòng 蘇頌, <i>Xīn yíxiàng fǎyào</i> 新儀象法要.`,
+    `Needham, Wang &amp; Price, <i>Heavenly Clockwork</i>, 2nd ed. (1986), pp. 31–57 and 77; Liú Xiānzhōu’s reconstruction is cited from that book. Zhāng Yìnlín’s 張蔭麟 reconstruction of the drum carriage.`]);
+
+  T('#sec-china .card .kin',[`Shì board plus Antikythera: the sky turns by itself`,`Gears as a counter`,`Objects`,`Turning the sky: earliest record`,`Turning the sky: Sun and Moon on wheels`,`Turning the sky: drawings and dimensions`,`Keeping a direction`]);
+  T('#sec-china .card h3',[`Water-driven celestial globe 水運渾象`,`Lǐ-recording drum carriage 記里鼓車`,`Excavated gears`,`Zhāng Héng’s globe turned by dripping water`,`The water-driven globe of Yīxíng and Liáng Lìngzàn`,`Sū Sòng’s water-driven clock tower`,`South-pointing carriage 指南車`]);
+  T('#sec-china .card .when',[`Zhāng Héng, early 2nd century · Yīxíng and Liáng Lìngzàn, 725 · Sū Sòng, 1092`,`Recorded from Han–Jin times · tooth counts from the History of Song 宋史, the design of Lú Dàolóng, 1027`,`Warring States to Han`,`Eastern Han, reign of Emperor Shùn, early 2nd century`,`Tang, Kāiyuán 13, 725`,`Northern Song · begun 1086 · <i>Xīn yíxiàng fǎyào</i> written 1092`,`Rebuilt repeatedly from Mǎ Jūn (3rd century) on · the History of Song gives designs of 1027 and 1107`]);
+  T('#sec-china .card p:not(.when):not(.dyn)',[
+    `Take the heaven plate of the shì board, remove the rounding and the hand, hang the Sun and Moon on it, and you have the celestial globe. Of the one made by Yīxíng and Liáng Lìngzàn in 725 the Old Book of Tang 舊唐書 says: 「又別置二輪絡在天外，綴以日月，令得運行。每天西轉一匝，日東行一度，月行十三度十九分度之七，凡二十九轉有餘而日月會，三百六十五轉而日行匝。」 Two further rings outside the sky carry the Sun and Moon. For each westward turn of the sky the Sun moves 1 dù east and the Moon 13 7/19 dù; after a little over 29 turns they meet, and after 365 turns the Sun has gone round. The figure moves by these sentences: the outer ring of twelve branches is fixed, the sky turns once a day, the gold bead is the Sun and the green one the Moon.`,
+    `Sun 1 dù a day, Moon 13 7/19 dù; 365¼ dù to the circle<br>Sun and Moon meet every 29.53 turns (a lunation of 29 499/940 days)`,
+    `This one cannot be dragged. A water wheel drives it; use 2 h/s above and let it run. Lodges are spaced evenly, as on the shì board, so their positions are schematic.`,
+    `Liú Xiānzhōu’s 劉仙洲 conjectural gearing for the Sun and Moon rings of the water-driven globes of Yīxíng (725), Zhāng Sīxùn (979) and Wáng Fǔ (1124), with the tooth counts given in Needham, Wang and Price, fig. 37. Top: 12 → 60, 6 → 72, 12 → 73, which makes 1/365. Bottom: 127 → 73, 6 → 15, 6 → 114, which makes 254/6935, that is 13 7/19 dù a day on a circle of 365 dù. The 127-tooth wheel is the same number as gear d2 of the Antikythera mechanism, because 254 = 2 × 127. Needham and his co-authors doubt that concentric shafts and odd-toothed wheels could have been made in 725. This is a reconstruction, not something the sources record.`,
+    `A hundred turns of the road wheel make one lǐ, and a wooden figure strikes a drum; a thousand turns make ten lǐ, and another strikes a bell. This is the same use of gears as the Antikythera calendar trains: tooth ratios divide one rotation down into slower counts. The Greek and Roman world had the same kind of road-measuring carriage, described by Vitruvius and Heron.`,
+    `Road wheel: 18 chǐ round, 3 paces (bù) a turn<br>18-tooth gear → lower wheel 54: three turns for one<br>3-tooth pinion → middle wheel 100: <b>100</b> turns to the lǐ, drum<br>10-tooth pinion → upper wheel 100: <b>1000</b> turns to ten lǐ, bell`,
+    `You can also drag the road wheel. It is drawn flat for clarity; on the carriage the first gear stands upright and meshes at a right angle.`,
+    `Bronze ratchets exist from the Warring States. A Qin gear was found at Xuējiāyá in Shānxī, a Western Han gear at Bǎodìng in Héběi, Han herringbone gears at Hóngqìngcūn in Shǎnxī, and a 32-tooth bronze gear in a pit beside Bàlíng, the mausoleum of Emperor Wén. What machines most of them came from is unknown, and the Bàlíng gear has also been read as a ritual object. One thing is clear: the craftsmen of the age that made shì boards had gears, but none has been found together with an astronomical instrument.`,
+    `The globe carried the ecliptic and equator, the twenty-four solar terms, the twenty-eight lodges, and the Sun, Moon and five planets. It was 「以漏水轉之，星中出沒與天相應」: turned by dripping water, its stars culminating, rising and setting in step with the sky. Below it stood a 瑞輪蓂莢 ruìlún míngjiá, which 「隨月盈虛，依曆開落」, opening and shedding its leaves with the waxing and waning Moon: a mechanical calendar. The texts do not say what gearing was inside.`,
+    `Water poured on a wheel turned the sky once in a day and night. Sun and Moon each had a ring moving at its own rate, and wooden figures struck a drum every quarter and a bell every double-hour. The history says that inside the casing 「各施輪軸，鉤鍵交錯，關鎖相持」, wheels and shafts with interlocking hooks and catches, which is usually taken as an escapement. No tooth counts survive; the two trains drawn above are Liú Xiānzhōu’s conjecture.`,
+    `An armillary sphere on top, a celestial globe in the middle, and below them a pagoda front of five storeys that announces the time. The power comes from a great wheel 11 chǐ across with 72 spokes and 36 scoops, released one scoop at a time by an escapement, the “celestial balance” 天衡. A pinion at the front of its shaft turns the upright transmission shaft 天柱; the middle wheel of that shaft turns the time-keeping wheels and the upper wheel turns the armillary sphere. Later the upright shaft was replaced by an iron chain drive, the “celestial ladder” 天梯.`,
+    `The figure models only the time-announcing part, because that is the one tooth count I could check: the toothed wheel in the time-keeping stack (撥牙機輪) has 600 teeth and turns once a day. The day has 100 quarters (kè) and twelve double-hours, each with a beginning and a middle, 24 marks in all. 600 is the least common multiple of 100 and 24, so every quarter (6 teeth) and every beginning or middle (25 teeth) falls exactly on a tooth. At the beginning of a double-hour a figure in red appears and a small bell is rung; at the middle a figure in purple appears and a large bell is struck; at each quarter a figure in green appears and a drum is beaten.`,
+    `1 tooth = 2 min 24 s · 1 quarter = 6 teeth · half a double-hour = 25 teeth<br>Wheel for beginnings and middles (時初正司辰輪): 7.3 chǐ across, 24 figures; wheel for quarters (報刻司辰輪): 7.2 chǐ, 96 figures`,
+    `Easiest to follow at quarter/s. The fine marks on the rim are the hundred quarters, the heavy ones the twenty-four beginnings and middles. The tooth counts of the wheels between the great wheel and this one are on pages missing from my scan, so they are not drawn. Needham and his co-authors also mention a 487-tooth wheel in Sū Sòng’s clock.`,
+    `As the carriage turns, gears turn the wooden figure on it back by the same angle, so its arm keeps pointing south. It uses no magnet, only gearing. Like the drum carriage it belonged to the imperial procession and was built for display.`]);
+  T('#sec-china dt',[`Sun in`,`Moon in`,`Moon ahead of the Sun`,`Turns since they last met`,`Tooth at the doorway`,`Figure in the doorway`,`Last sound`]);
+  T('#sec-china [data-odo]',[`+10 paces`,`+1 lǐ`,`Reset`]);
+  TA('#hun','aria-label',`Water-driven celestial globe, schematic: the outer ring of twelve branches is fixed; the sky inside turns with the Sun and Moon`);
+  TA('#tr-odo','aria-label',`Gear train of the lǐ-recording drum carriage`);
+  TA('#tr-liu','aria-label',`Liú Xiānzhōu’s conjectural Sun and Moon trains`);
+  TA('#su','aria-label',`Time-announcing wheel of Sū Sòng’s clock tower: 600 teeth, one turn a day`);
+  TA('.timebar','aria-label',`Shared clock`);
+  TA('#front','aria-label',`Front dial: zodiac ring and Egyptian calendar ring, gold Sun pointer and green Moon pointer`);
+  TA('#back','aria-label',`Back dials: the Metonic spiral on the left, the Saros spiral on the right`);
+  TA('#shi','aria-label',`Shì board: square earth plate and round turning heaven plate, south at the top`);
+  TA('#crank','aria-label',`Crank; the left and right arrow keys move one day`);
+  TA('#heaven','aria-label',`Heaven plate; the left and right arrow keys move one double-hour`);
+  TA('.bench','aria-label',`The two instruments`);
+}
+
+function start(saved){
+  if(saved&&typeof saved.t==='number'&&Number.isFinite(saved.t))state.t=saved.t;
+  buildFront();buildCrank();buildBack();buildShi();buildHun();buildSu();buildTrains();
+  setupI18n();lang=readLang();applyLang();
+  $$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{setLang(b.dataset.lang);try{location.hash=b.dataset.lang;}catch(_){}}));
+  window.addEventListener('hashchange',()=>{const h=location.hash.replace('#','');if((h==='en'||h==='zh')&&h!==lang)setLang(h);});
+  $$('[data-odo]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.odo==='reset'){state.odo=0;state.odoT=0;}else state.odoT+=+b.dataset.odo;dirty=true;}));
+  $$('[data-step]').forEach(b=>b.addEventListener('click',()=>nudge(+b.dataset.step)));
+  $$('[data-speed]').forEach(b=>b.addEventListener('click',()=>setSpeed(+b.dataset.speed)));
+  $$('[data-jump]').forEach(b=>b.addEventListener('click',()=>{
+    setSpeed(0);
+    if(b.dataset.jump==='epoch')state.t=M.jdFromDate(-204,4,29)+12/24;
+    else if(b.dataset.jump==='ruyin')state.t=M.jdFromDate(-164,3,1)+18/24;
+    else{const now=new Date();state.t=now.getTime()/86400000+2440587.5-now.getTimezoneOffset()/1440;}
+    dirty=true;
+  }));
+  $('#goto').addEventListener('submit',e=>{
+    e.preventDefault();
+    const y=Math.round(+$('#g-y').value),m=Math.min(12,Math.max(1,Math.round(+$('#g-m').value))),d=Math.min(31,Math.max(1,Math.round(+$('#g-d').value)));
+    if(!Number.isFinite(y)||y<-4000||y>4000)return;
+    setSpeed(0);state.t=M.jdFromDate(y,m,d)+mod(state.t+0.5,1);dirty=true;
+  });
+  dragRotate($('#crank'),()=>$('#crank'),M.CRANK_DAYS); keys($('#crank'),1);
+  dragRotate(shi.h,()=>$('#shi'),1); keys(shi.h,1/12);
+  render(0);
+  requestAnimationFrame(frame);
+}
+if(HOT&&HOT.ready)HOT.ready(start);else start((HOT&&HOT.data)||{});
+})();
+</script>
+</body>
+</html>
