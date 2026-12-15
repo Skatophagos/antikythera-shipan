@@ -1,5 +1,7 @@
 # The shìpán 式盤 and the Antikythera mechanism, side by side
 
+![The Antikythera front dial and the shìpán board, side by side](antikythera-shipan-card.png)
+
 An interactive page that runs a reconstruction of the Antikythera mechanism next to a Han-dynasty liùrén 六壬 shì board (式盤 shìpán), both set to the same moment. Turn the crank and the dials move by days and years; turn the heaven plate and it moves by double-hours. The other instrument follows to the same instant.
 
 **Live:** https://koprophagos.neocities.org/antikythera-shipan
