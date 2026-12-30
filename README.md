@@ -46,6 +46,20 @@ The page opens in Chinese (Traditional). Use the switch at the top, or add `#en`
 - 《舊唐書·天文志上》；《宋史·輿服志一》；蘇頌《新儀象法要》。
 - Needham, Wang & Price, *Heavenly Clockwork*, 2nd ed. (1986), pp. 31–57 and 77; Liú Xiānzhōu's reconstruction as cited there. Zhāng Yìnlín's 張蔭麟 reconstruction of the drum carriage.
 
+## How it was made
+
+Built by the author with Claude, Anthropic's AI model. Claude wrote the code and worked the model out from the works listed under Sources; the author set the question and directed the work. What is reconstructed, assumed or not yet checked is listed above and at the foot of the page.
+
+## How to cite
+
+Releases of this repository are archived on Zenodo, each with its own DOI. Please cite the release you used; the "Cite this repository" button on GitHub gives the reference.
+
+## Licence
+
+MIT (see `LICENSE`). The fonts are loaded from Google Fonts and are not part of this repository.
+
 ## 中文說明
 
 這一頁把 Antikythera 機械和西漢汝陰侯墓的六壬式盤放在同一個時刻上並排推演：拖搖柄按日、年走，拖天盤按時辰走，另一台跟到同一時刻。另附齒數比裡的曆法、中國的齒輪（水運渾象與劉仙洲的假設輪系、記里鼓車、蘇頌的報時輪），以及拜占庭與伊斯蘭世界的同類器物。哪些是推定、哪些尚未對原書，頁面最後與上面一節都有列出。單一 HTML 檔，直接用瀏覽器打開即可。
+
+製作方式：本頁由作者與 Claude（Anthropic 的 AI 模型）合作完成。程式由 Claude 撰寫，模型由 Claude 依上列文獻推定；題目與取捨由作者決定。引用：各發行版存檔於 Zenodo，各有 DOI，請引用所用的那一版。授權：MIT（見 `LICENSE`）。
