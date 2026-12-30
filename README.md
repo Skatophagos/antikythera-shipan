@@ -1,5 +1,7 @@
 # The shìpán 式盤 and the Antikythera mechanism, side by side
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25786155.svg)](https://doi.org/10.5281/zenodo.25786155)
+
 ![The Antikythera front dial and the shìpán board, side by side](antikythera-shipan-card.png)
 
 An interactive page that runs a reconstruction of the Antikythera mechanism next to a Han-dynasty liùrén 六壬 shì board (式盤 shìpán), both set to the same moment. Turn the crank and the dials move by days and years; turn the heaven plate and it moves by double-hours. The other instrument follows to the same instant.
@@ -52,7 +54,9 @@ Built by the author with Claude, Anthropic's AI model. Claude wrote the code and
 
 ## How to cite
 
-Releases of this repository are archived on Zenodo, each with its own DOI. Please cite the release you used; the "Cite this repository" button on GitHub gives the reference.
+Releases of this repository are archived on Zenodo, each with its own DOI. Please cite the release you used. https://doi.org/10.5281/zenodo.25786155 stands for all versions and always leads to the latest one, where the DOI of each version is listed. Version 1.0.0, for example:
+
+> Huang, Patrick. 2026. *The shìpán and the Antikythera mechanism, side by side · 式盤與 Antikythera 並排模擬*, version 1.0.0. Zenodo. https://doi.org/10.5281/zenodo.25786157
 
 ## Licence
 
@@ -62,4 +66,4 @@ MIT (see `LICENSE`). The fonts are loaded from Google Fonts and are not part of 
 
 這一頁把 Antikythera 機械和西漢汝陰侯墓的六壬式盤放在同一個時刻上並排推演：拖搖柄按日、年走，拖天盤按時辰走，另一台跟到同一時刻。另附齒數比裡的曆法、中國的齒輪（水運渾象與劉仙洲的假設輪系、記里鼓車、蘇頌的報時輪），以及拜占庭與伊斯蘭世界的同類器物。哪些是推定、哪些尚未對原書，頁面最後與上面一節都有列出。單一 HTML 檔，直接用瀏覽器打開即可。
 
-製作方式：本頁由作者與 Claude（Anthropic 的 AI 模型）合作完成。程式由 Claude 撰寫，模型由 Claude 依上列文獻推定；題目與取捨由作者決定。引用：各發行版存檔於 Zenodo，各有 DOI，請引用所用的那一版。授權：MIT（見 `LICENSE`）。
+製作方式：本頁由作者與 Claude（Anthropic 的 AI 模型）合作完成。程式由 Claude 撰寫，模型由 Claude 依上列文獻推定；題目與取捨由作者決定。引用：各發行版存檔於 Zenodo，各有 DOI，請引用所用的那一版；https://doi.org/10.5281/zenodo.25786155 代表全部版本，總是通向最新一版，1.0.0 版是 https://doi.org/10.5281/zenodo.25786157 。授權：MIT（見 `LICENSE`）。
