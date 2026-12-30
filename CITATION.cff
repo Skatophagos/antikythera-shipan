@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this page or its code, please cite the release you used."
+type: software
+title: "The shìpán and the Antikythera mechanism, side by side · 式盤與 Antikythera 並排模擬"
+abstract: >-
+  An interactive page that runs a reconstruction of the Antikythera mechanism
+  beside a Han-dynasty liuren divination board (shipan), both set to the same
+  moment: turning the crank moves the dials by days and years, turning the
+  heaven plate moves them by double-hours, and the other instrument follows.
+  With them come the calendar expressed in gear ratios, Chinese geared devices
+  (the water-driven celestial globe of Yixing and Liang Lingzan with Liu
+  Xianzhou's conjectural trains, the li-recording drum carriage, the
+  time-announcing wheel of Su Song's clock tower) and comparable instruments
+  from Byzantium and the Islamic world, al-Biruni's geared calendar among
+  them. The page lists what is reconstructed, assumed or not yet checked
+  against the sources. One HTML file, in Traditional Chinese and English.
+authors:
+  - family-names: Huang
+    given-names: Patrick
+    orcid: "https://orcid.org/0000-0001-6446-9770"
+    affiliation: "Western University"
+keywords:
+  - Antikythera mechanism
+  - shipan
+  - liuren
+  - divination board
+  - history of astronomy
+  - history of technology
+  - gear trains
+  - calendar cycles
+  - Su Song
+  - al-Biruni
+  - digital humanities
+  - 式盤
+  - 六壬
+license: MIT
+repository-code: "https://github.com/Skatophagos/antikythera-shipan"
+url: "https://koprophagos.neocities.org/antikythera-shipan"
